@@ -4,10 +4,11 @@ An interactive physiology learning environment. The heart module now uses a real
 
 ## Current verified scope
 
-- Heart: 11 selectable anatomical mesh groups (atria, ventricular wall/cavity surfaces, great vessels and coronary arteries).
+- Heart: 31 selectable anatomical mesh groups: 11 base groups plus 20 supplemental structures from the official BodyParts3D PART-OF mesh archive.
+- Supplemental anatomy: individual tricuspid and mitral leaflets, aortic and pulmonary valve cusps, four papillary muscle groups, proximal inferior vena cava and proximal segments of all four pulmonary veins.
 - Touch/mouse orbit and zoom.
 - Select a structure to read its function and the limits of its representation.
-- Three-phase cardiac-cycle animation: ventricular systole, passive diastolic filling and atrial systole, with adjustable heart rate.
+- Three-phase cardiac-cycle animation: ventricular systole, passive diastolic filling and atrial systole, with adjustable heart rate. Ventricular cavity surfaces and papillary muscles receive illustrative contraction deformation.
 - Illustrative deformation includes the atrial walls, ventricular wall and ventricular cavity surfaces; it is not a validated biomechanical model.
 - Phase-based AV/semilunar valve-state teaching, blood-flow route and cardiac conduction pathway explanation.
 - ECG teaching trace with P/QRS/T labels paced by the same cycle progress.
@@ -31,7 +32,7 @@ Next.js 15, React 19, TypeScript, Three.js, React Three Fiber and Drei.
 
 ## Anatomical asset and licence
 
-The heart GLB is derived from BodyParts3D 4.0, the Database Center for Life Science (DBCLS), distributed under CC BY 4.0. The original asset, its SHA-256, source mappings, transformation notes and required attribution are recorded in `public/models/manifest.json` and `public/models/ATTRIBUTION.md`.
+The base heart GLB and supplemental heart-components GLB are derived from BodyParts3D 4.0, the Database Center for Life Science (DBCLS), distributed under CC BY 4.0. Both asset hashes, FMA/FJ source mappings, coordinate transform, source archives and required attribution are recorded in `public/models/manifest.json` and `public/models/ATTRIBUTION.md`.
 
 Changes include selection grouping, axis conversion, recentering, scaling, triangulation, recomputed normals, GLB conversion and illustrative display colors. DBCLS does not endorse this application. The source dataset notes that some representations may be missing or incorrect; consult the structure notes in the interface.
 
@@ -39,6 +40,6 @@ Changes include selection grouping, axis conversion, recentering, scaling, trian
 
 The cardiac-cycle display is an educational visualization, not a validated biomechanical model. Atrial and ventricular wall/cavity deformation is illustrative, not measured myocardium mechanics. The displayed cycle uses an approximate teaching split (37.5% ventricular systole, 50% diastole and 12.5% atrial systole); real phase durations vary with heart rate and physiology. Cardiac output is calculated from the user-selected heart rate and stroke volume; neither value is measured from a person. Valve states are phase-based teaching labels only: valve leaflets are not present or animated in the 3D asset. The ECG is a synthetic teaching waveform, not a measured tracing or electrophysiology simulation. The application does not solve blood-flow fluid dynamics, intracardiac pressure, or clinical predictions.
 
-The current GLB contains 11 selectable mesh groups. It does not contain separately selectable mitral, tricuspid, aortic or pulmonary valves, interatrial/interventricular septa, chordae tendineae, papillary muscles, pulmonary veins, inferior vena cava or the cardiac conduction system. These structures must not be inferred from the existing mesh.
+The 31 selectable groups now include separate valve leaflets/cusps and papillary muscle meshes. The supplemental vascular meshes show only proximal segments of the inferior vena cava and four pulmonary veins, not their complete courses or trees. Interatrial/interventricular septa, chordae tendineae and the cardiac conduction system are not separate 3D meshes in this asset selection and must not be inferred from it.
 
-The lungs, kidney and skin modules will be enabled only after suitable anatomical meshes and organ-specific simulations are integrated and checked.
+The valve meshes are static anatomical references; valve opening/closure is represented by phase-based teaching labels, not articulated leaflet mechanics. The papillary muscle deformation is illustrative and does not model chordal tension. The lungs, kidney and skin modules will be enabled only after suitable anatomical meshes and organ-specific simulations are integrated and checked.
