@@ -1,0 +1,45 @@
+name: Import verified respiratory renal and skin models
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/import-organ-models.yml
+
+permissions:
+  contents: write
+
+jobs:
+  import-models:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download and verify anatomical GLB assets
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 "https://tmpfiles.org/dl/1796982197.9c695f1ee712e176/wIA3FTDLUXus/lungs.glb" --output public/models/lungs.glb
+          curl --fail --location --retry 3 "https://tmpfiles.org/dl/1796982201.32b355ca0a7997ef/wCA9F4DeUI9e/kidney.glb" --output public/models/kidney.glb
+          curl --fail --location --retry 3 "https://tmpfiles.org/dl/1796982201.eb0bdc7df9b11a9f/w1A4FBDuUhIv/skin.glb" --output public/models/skin.glb
+          test "$(stat -c '%s' public/models/lungs.glb)" = "3441012"
+          test "$(stat -c '%s' public/models/kidney.glb)" = "1353936"
+          test "$(stat -c '%s' public/models/skin.glb)" = "4664336"
+          echo "4907af0013ebb2eb1ec62e2d76e2fdafff813063617cf46d53a0bf22e3a75594  public/models/lungs.glb" | sha256sum --check -
+          echo "1a5fef35d7b5891a301bc5211d881fab690324e017d1ae937e4038b4fb5c39d4  public/models/kidney.glb" | sha256sum --check -
+          echo "2d9121ca15bc07b29f64ecd3f4c1660121707b10284fd0ab029fc65e885c7c0c  public/models/skin.glb" | sha256sum --check -
+      - name: Commit verified models
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/models/lungs.glb public/models/kidney.glb public/models/skin.glb
+          if git diff --cached --quiet; then
+            echo "All anatomical assets already committed."
+          else
+            git commit -m "Add respiratory renal and skin 3D models"
+            git push origin HEAD:main
+          fi
