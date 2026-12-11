@@ -175,7 +175,7 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
 
     if (state.clock.elapsedTime - lastUiUpdate.current > 0.12) {
       lastUiUpdate.current = state.clock.elapsedTime;
-      const systole = phase >= 0.08 && phase < 0.43;
+      const systole = phase >= 0.38 && phase < 0.68;
       onPhaseChange(Math.round(phase * 100), systole ? "Ventricular systole" : "Diastole");
     }
   });
