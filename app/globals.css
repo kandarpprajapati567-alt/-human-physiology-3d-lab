@@ -121,5 +121,5 @@
 
 /* Native tissue palette remains untouched; these keys identify the blood overlay only. */
 .blood-key{display:inline-flex;align-items:center;gap:5px}
-.blood-key-blue,.blood-key-red{display:inline-block;width:7px;height:7px;border-radius:50%;background:#5796c2;margin-left:4px}
-.blood-key-red{background:#c75d5b}
+.blood-key-venous,.blood-key-arterial{display:inline-block;width:7px;height:7px;border-radius:50%;background:#702832;margin-left:4px}
+.blood-key-arterial{background:#c9444b}
