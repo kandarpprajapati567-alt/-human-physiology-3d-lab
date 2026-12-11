@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { Activity, Atom, BookOpen, ChevronRight, CircleHelp, HeartPulse, Play, RotateCcw, Search, Sparkles, Gauge, Waves, ScanEye, Rotate3D, Focus, Maximize2, Minimize2, X } from "lucide-react";
+import { Activity, Atom, BookOpen, ChevronRight, CircleHelp, HeartPulse, Play, RotateCcw, Search, Sparkles, Gauge, Waves, ScanEye, Rotate3D, Focus, Maximize2, Minimize2 } from "lucide-react";
 import { organs } from "@/lib/organs";
 
 const OrganViewer = dynamic(() => import("@/components/organ-viewer"), {
@@ -79,8 +79,8 @@ export default function PhysiologyLab() {
     <section className="workspace">
       <div className="viewer-column">
         <div className="panel-heading"><div><span className="eyebrow">BODY PARTS 3D • CC BY 4.0</span><h2>{organ.title}</h2></div><span className="anatomy-tag"><span className="live-dot"/> REAL ANATOMICAL MESH</span></div>
-        <div className="viewer-frame">
-          <div className="viewer-topline"><span>FIG. 01 / HEART</span><span>DRAG TO ROTATE · PINCH TO ZOOM</span></div>
+        <div className={expanded ? "viewer-frame expanded" : "viewer-frame"}>
+          <div className="viewer-topline"><span>FIG. 01 / HEART</span><span>DRAG TO ROTATE · PINCH TO ZOOM</span><button className="fullscreen-toggle" onClick={() => setExpanded(v => !v)} aria-label={expanded ? "Exit full screen viewer" : "Open full screen viewer"} title={expanded ? "Exit full screen" : "Full screen"}>{expanded ? <><Minimize2 size={16}/><span>Exit</span></> : <><Maximize2 size={16}/><span>Full screen</span></>}</button></div>
           <OrganViewer organ="heart" selected={selected} onSelect={setSelected} playing={playing} heartRate={heartRate} autoRotate={autoRotate} isolateSelected={isolateSelected} resetViewKey={resetViewKey} onPhaseChange={(progress, name) => { setPhaseProgress(progress); setPhase(name); }}/>
           <div className="viewer-tools" aria-label="3D viewer tools">
             <button className={autoRotate ? "viewer-tool active" : "viewer-tool"} onClick={() => setAutoRotate(v => !v)} aria-pressed={autoRotate} title="Toggle automatic rotation"><Rotate3D size={15}/><span>Auto rotate</span></button>
@@ -99,7 +99,7 @@ export default function PhysiologyLab() {
         <div className="info-card overview-card"><div className="card-kicker"><BookOpen size={14}/> ORGAN OVERVIEW</div><h3>{organ.label}</h3><p>{organ.overview}</p><div className="fact-grid"><div><small>PRIMARY ROLE</small><b>{organ.role}</b></div><div><small>LOCATION</small><b>{organ.location}</b></div></div></div>
         <div className="info-card structure-card"><div className="structure-head"><div><div className="card-kicker"><Waves size={14}/> EXPLORE STRUCTURES</div><h3>Anatomical parts</h3></div><span className="count-pill">{organ.structures.length} MESH GROUPS</span></div>
           <div className="search-box"><Search size={15}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Find a structure…" aria-label="Find an anatomical structure"/></div>
-          <div className="structure-list">{structures.map((s,i) => <button key={s.id} onClick={() => setSelected(s.id)} className={selected === s.id ? "structure-item selected" : "structure-item"}><span className="structure-index">{String(i+1).padStart(2,"0")}</span><span>{s.name}</span><ChevronRight size={15}/></button>)}{structures.length===0 && <p className="empty-search">No matching structures.</p>}</div>
+          <div className="structure-view-tabs" role="tablist" aria-label="Anatomical view"><button role="tab" aria-selected={structureView === "external"} className={structureView === "external" ? "active" : ""} onClick={() => setStructureView("external")}>External <small>6</small></button><button role="tab" aria-selected={structureView === "internal"} className={structureView === "internal" ? "active" : ""} onClick={() => setStructureView("internal")}>Internal <small>5</small></button><button role="tab" aria-selected={structureView === "all"} className={structureView === "all" ? "active" : ""} onClick={() => setStructureView("all")}>All parts <small>11</small></button></div><p className="structure-view-note">{structureView === "external" ? "Surface vessels and coronary arteries included in this mesh." : structureView === "internal" ? "Chamber walls and ventricular cavity surfaces included in this mesh." : "All selectable mesh groups. Select a part to highlight it in 3D."}</p><div className="structure-list">{structures.map((s,i) => <button key={s.id} onClick={() => setSelected(s.id)} className={selected === s.id ? "structure-item selected" : "structure-item"}><span className="structure-index">{String(i+1).padStart(2,"0")}</span><span>{s.name}</span><ChevronRight size={15}/></button>)}{structures.length===0 && <p className="empty-search">No matching structures.</p>}</div>
           <div className="detail-box"><span className="detail-label">SELECTED STRUCTURE</span><h4>{detail.name}</h4><p>{detail.description}</p><div className="function-label">PHYSIOLOGICAL FUNCTION</div><p>{detail.function}</p><div className="function-label">MODEL SCOPE NOTE</div><p>{detail.note}</p></div>
         </div>
       </aside>
