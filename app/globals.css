@@ -54,3 +54,37 @@
  .viewer-frame.expanded .viewer-controls{bottom:14px}
  .structure-view-tabs button{font-size:9px;gap:4px;padding:8px 3px}
 }
+
+
+/* Clear, touch-first learning interface */
+.study-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:16px 0 10px;padding:5px;background:#0c1a1f;border:1px solid #294047;border-radius:11px}
+.study-tabs button{padding:12px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#9bb1aa;font:600 12px Manrope;cursor:pointer}
+.study-tabs button.active{background:#1b3933;border-color:#4a806d;color:#dff8ed;box-shadow:inset 0 0 0 1px rgba(140,224,192,.12)}
+.study-tabs button:focus-visible,.structure-view-tabs button:focus-visible,.viewer-controls button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.welcome-stat,.top-meta,.overview-card{display:none!important}
+.welcome-row{padding-top:24px;padding-bottom:18px}
+.workspace{grid-template-columns:minmax(0,1.55fr) minmax(290px,.8fr);gap:14px}
+.panel-heading{height:48px}
+.panel-heading h2{font-size:17px}
+.info-column{gap:0}
+.structure-card{padding:15px}
+.structure-card h3{font-size:15px}
+.structure-view-note{font-size:10px}
+.structure-item{min-height:38px;font-size:12px}
+.detail-box{padding:10px}
+.detail-box p{font-size:11px}
+.viewer-caption span:last-child{display:none}
+.simulation-panel,.ecg-panel{margin-top:10px}
+.simulation-heading p,.ecg-heading p{font-size:11px}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.info-column{display:block}.structure-card{min-height:0}.structure-list{max-height:220px}}
+@media(max-width:600px){
+ .welcome-row{padding:19px 0 14px}
+ .welcome-row p{font-size:12px;line-height:1.5}
+ .organ-tabs{margin-bottom:12px}
+ .viewer-frame{height:430px}
+ .panel-heading{height:44px}
+ .structure-card{padding:13px}
+ .study-tabs{position:sticky;bottom:7px;z-index:20;margin:13px 0;padding:5px;box-shadow:0 8px 30px rgba(0,0,0,.35);backdrop-filter:blur(12px)}
+ .study-tabs button{padding:11px 4px;font-size:11px}
+ .simulation-panel,.ecg-panel{padding:14px}
+}
