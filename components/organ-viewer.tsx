@@ -181,7 +181,8 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
   });
 
   return (
-    <group scale={bounds.scale} position={bounds.position}>\n      <group ref={pulseGroup}>
+    <group scale={bounds.scale} position={bounds.position}>
+      <group ref={pulseGroup}>
       <primitive
         object={model}
         onClick={(event: ThreeEvent<MouseEvent>) => {
