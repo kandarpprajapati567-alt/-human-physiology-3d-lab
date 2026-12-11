@@ -248,6 +248,7 @@ export default function OrganViewer(props: Props) {
         playing={props.playing}
         heartRate={props.heartRate}
         isolateSelected={props.isolateSelected}
+        visibleStructureIds={props.visibleStructureIds}
         onPhaseChange={props.onPhaseChange}
       />
       <ContactShadows position={[0, -1.42, 0]} opacity={0.34} scale={3.7} blur={2.4} far={2.5} resolution={256} />
