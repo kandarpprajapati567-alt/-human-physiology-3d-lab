@@ -255,11 +255,11 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
 
   const flowStreams = useMemo(() => {
     const definitions: Array<{ from: string; to: string; color: string; mode: FlowMode; bend: number }> = [
-      { from: "superior-vena-cava", to: "right-atrium", color: "#5796c2", mode: "continuous", bend: 0.035 },
+      { from: "superior-vena-cava", to: "right-atrium", color: "#87333d", mode: "continuous", bend: 0.035 },
       { from: "inferior-vena-cava", to: "right-atrium", color: "#5796c2", mode: "continuous", bend: -0.035 },
       { from: "right-atrium", to: "right-ventricle", color: "#5796c2", mode: "filling", bend: 0.025 },
       { from: "right-ventricle", to: "pulmonary-trunk", color: "#5796c2", mode: "ejecting", bend: -0.025 },
-      { from: "left-superior-pulmonary-vein", to: "left-atrium", color: "#c75d5b", mode: "continuous", bend: 0.025 },
+      { from: "left-superior-pulmonary-vein", to: "left-atrium", color: "#d14b50", mode: "continuous", bend: 0.025 },
       { from: "left-atrium", to: "left-ventricle", color: "#c75d5b", mode: "filling", bend: -0.025 },
       { from: "left-ventricle", to: "ascending-aorta", color: "#c75d5b", mode: "ejecting", bend: 0.025 },
     ];
@@ -366,7 +366,7 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
         const region = regions[id];
         const chamber = id.includes("ventricle") ? "ventricle" : "atrium";
         const canShow = !isolateSelected || selected === id;
-        return region && canShow && visibleIds.has(id) ? <BloodPool key={id} region={region} chamber={chamber} color={id.startsWith("right-") ? "#477fa5" : "#a44850"} phaseRef={phaseRef} /> : null;
+        return region && canShow && visibleIds.has(id) ? <BloodPool key={id} region={region} chamber={chamber} color={id.startsWith("right-") ? "#702832" : "#c9444b"} phaseRef={phaseRef} /> : null;
       })}
       {!isolateSelected && flowStreams.map((stream, index) => (
         visibleIds.has(stream.from) && visibleIds.has(stream.to)
