@@ -113,7 +113,7 @@ export default function PhysiologyLab() {
             <button onClick={() => { setSelected("left-ventricle"); setIsolateSelected(false); }}><Focus size={15}/>Reset selection</button>
           </div>
         </div>
-        <div className="viewer-caption"><span><i className="legend-dot"/> Selected anatomy</span><span className="blood-key"><i className="blood-key-blue"/> Deoxygenated · <i className="blood-key-red"/> Oxygenated</span><span>31 anatomical mesh groups</span></div>
+        <div className="viewer-caption"><span><i className="legend-dot"/> Selected anatomy</span><span className="blood-key"><i className="blood-key-venous"/> Venous · <i className="blood-key-arterial"/> Arterial</span><span>31 anatomical mesh groups</span></div>
       </div>
 
       <aside className="info-column">
