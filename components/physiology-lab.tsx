@@ -170,8 +170,6 @@ export default function PhysiologyLab() {
 
   const studyFunctionLabel = selectedOrgan === "heart" ? "Heart Function" : selectedOrgan === "lungs" ? "Respiratory Function" : selectedOrgan === "kidney" ? "Renal Function" : "Thermoregulation";
   const testTitle = `Check all ${organ.structures.length} anatomical mesh groups`;
-  const currentViewLabel = structureView === "all" ? "All parts" : structureViewLabels[selectedOrgan][structureView];
-  const currentViewCount = structureView === "all" ? organ.structures.length : visibleIds.length;
 
   return <main className="app-shell">
     <header className="topbar">
@@ -221,7 +219,7 @@ export default function PhysiologyLab() {
         <div className="info-card structure-card"><div className="structure-head"><div><div className="card-kicker"><Waves size={14}/> EXPLORE STRUCTURES</div><h3>Anatomical parts</h3></div><span className="count-pill">{organ.structures.length} MESH GROUPS</span></div>
           <div className="search-box"><Search size={15}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a structure…" aria-label="Find an anatomical structure"/></div>
           <div className="structure-view-tabs" role="tablist" aria-label={`Choose ${organ.label.toLowerCase()} anatomy`}>
-            <button role="tab" aria-selected={structureView === "external"} className={structureView === "external" ? "active" : ""} onClick={() => { setStructureView("external"); setSelected(visibleIds[0] ?? organ.structures[0].id); setIsolateSelected(false); }}>{structureViewLabels[selectedOrgan].external} <small>{organ.structures.filter((structure) => structureViews[selectedOrgan].external.has(structure.id)).length}</small></button>
+            <button role="tab" aria-selected={structureView === "external"} className={structureView === "external" ? "active" : ""} onClick={() => { setStructureView("external"); setSelected(organ.structures.find((structure) => structureViews[selectedOrgan].external.has(structure.id))?.id ?? organ.structures[0].id); setIsolateSelected(false); }}>{structureViewLabels[selectedOrgan].external} <small>{organ.structures.filter((structure) => structureViews[selectedOrgan].external.has(structure.id)).length}</small></button>
             <button role="tab" aria-selected={structureView === "internal"} className={structureView === "internal" ? "active" : ""} onClick={() => { setStructureView("internal"); setSelected(organ.structures.find((structure) => structureViews[selectedOrgan].internal.has(structure.id))?.id ?? organ.structures[0].id); setIsolateSelected(false); }}>{structureViewLabels[selectedOrgan].internal} <small>{organ.structures.filter((structure) => structureViews[selectedOrgan].internal.has(structure.id)).length}</small></button>
             <button role="tab" aria-selected={structureView === "all"} className={structureView === "all" ? "active" : ""} onClick={() => { setStructureView("all"); setSelected(organ.structures[0].id); setIsolateSelected(false); }}>All parts <small>{organ.structures.length}</small></button>
           </div>
