@@ -29,6 +29,27 @@ const structureAliases: Record<string, string> = {
   "fma3736": "ascending-aorta", "fma3768": "aortic-arch",
   "fma8612": "pulmonary-trunk", "fma4720": "superior-vena-cava",
   "fma50040": "left-coronary", "fma50039": "right-coronary",
+  // Supplemental BodyParts3D structures (valve leaflets, cusps, papillary muscles and vessels).
+  "fma7238": "tricuspid-anterior-leaflet", "anterior-leaflet-of-tricuspid-valve": "tricuspid-anterior-leaflet",
+  "fma7239": "tricuspid-posterior-leaflet", "posterior-leaflet-of-tricuspid-valve": "tricuspid-posterior-leaflet",
+  "fma7240": "tricuspid-septal-leaflet", "septal-leaflet-of-tricuspid-valve": "tricuspid-septal-leaflet",
+  "fma7242": "mitral-anterior-leaflet", "anterior-leaflet-of-mitral-valve": "mitral-anterior-leaflet",
+  "fma7243": "mitral-posterior-leaflet", "posterior-leaflet-of-mitral-valve": "mitral-posterior-leaflet",
+  "fma7247": "pulmonary-left-anterior-cusp", "left-anterior-cusp-of-pulmonary-valve": "pulmonary-left-anterior-cusp",
+  "fma7249": "pulmonary-right-anterior-cusp", "right-anterior-cusp-of-pulmonary-valve": "pulmonary-right-anterior-cusp",
+  "fma7250": "pulmonary-posterior-cusp", "posterior-cusp-of-pulmonary-valve": "pulmonary-posterior-cusp",
+  "fma7252": "aortic-right-posterior-cusp", "right-posterior-cusp-of-aortic-valve": "aortic-right-posterior-cusp",
+  "fma7253": "aortic-anterior-cusp", "anterior-cusp-of-aortic-valve": "aortic-anterior-cusp",
+  "fma7254": "aortic-left-posterior-cusp", "left-posterior-cusp-of-aortic-valve": "aortic-left-posterior-cusp",
+  "fma7260": "right-ventricle-anterior-papillary-muscle", "anterior-papillary-muscle-of-right-ventricle": "right-ventricle-anterior-papillary-muscle",
+  "fma7261": "right-ventricle-posterior-papillary-muscle", "posterior-papillary-muscle-of-right-ventricle": "right-ventricle-posterior-papillary-muscle",
+  "fma7262": "right-ventricle-septal-papillary-muscle", "septal-papillary-muscle-of-right-ventricle": "right-ventricle-septal-papillary-muscle",
+  "fma7264": "left-ventricle-lateral-papillary-muscle", "lateral-papillary-muscle-of-left-ventricle": "left-ventricle-lateral-papillary-muscle",
+  "fma10951": "inferior-vena-cava", "inferior-vena-cava-proximal-segment": "inferior-vena-cava",
+  "fma49914": "right-superior-pulmonary-vein", "right-superior-pulmonary-vein-proximal-segments": "right-superior-pulmonary-vein",
+  "fma49911": "right-inferior-pulmonary-vein", "right-inferior-pulmonary-vein-proximal-segments": "right-inferior-pulmonary-vein",
+  "fma49916": "left-superior-pulmonary-vein", "left-superior-pulmonary-vein-proximal-segments": "left-superior-pulmonary-vein",
+  "fma49913": "left-inferior-pulmonary-vein", "left-inferior-pulmonary-vein-proximal-segments": "left-inferior-pulmonary-vein",
 };
 
 function getStructureId(object: THREE.Object3D) {
