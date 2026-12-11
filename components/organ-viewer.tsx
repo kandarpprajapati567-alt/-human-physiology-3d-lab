@@ -4,7 +4,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { ContactShadows, OrbitControls, useGLTF } from "@react-three/drei";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import type { OrganKey } from "@/lib/organs";
+import { organs, type OrganKey } from "@/lib/organs";
 
 type PhaseName = "Atrial systole" | "Ventricular systole" | "Diastole";
 type Props = {
@@ -13,6 +13,8 @@ type Props = {
   onSelect: (id: string) => void;
   playing: boolean;
   heartRate: number;
+  respiratoryRate: number;
+  onRespiratoryPhase: (progress: number, phase: "Inspiration" | "Expiration") => void;
   autoRotate: boolean;
   isolateSelected: boolean;
   visibleStructureIds: string[];
@@ -114,7 +116,7 @@ function smoothPulse(phase: number, start: number, peak: number, end: number) {
   return 1 - t * t * (3 - 2 * t);
 }
 
-function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, visibleStructureIds, onPhaseChange, modelTestKey, onModelTestResult }: Omit<Props, "organ" | "autoRotate" | "resetViewKey">) {
+function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, visibleStructureIds, onPhaseChange, modelTestKey, onModelTestResult }: Omit<Props, "organ" | "autoRotate" | "resetViewKey" | "respiratoryRate" | "onRespiratoryPhase">) {
   const { scene } = useGLTF("/models/heart.glb");
   const { scene: componentScene } = useGLTF("/models/heart-components.glb");
   const model = useMemo(() => {
@@ -262,6 +264,114 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
   );
 }
 
+
+function OrganMesh({ organ, selected, onSelect, playing, respiratoryRate, onRespiratoryPhase, autoRotate, isolateSelected, visibleStructureIds, resetViewKey, modelTestKey, onModelTestResult }: Props) {
+  const organInfo = organs[organ];
+  const { scene } = useGLTF(organInfo.modelUrl);
+  const model = useMemo(() => {
+    const clone = scene.clone(true);
+    clone.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      object.castShadow = true;
+      object.receiveShadow = true;
+      object.geometry = object.geometry.clone();
+      object.material = Array.isArray(object.material)
+        ? object.material.map((material) => material.clone())
+        : object.material.clone();
+    });
+    return clone;
+  }, [scene]);
+
+  const bounds = useMemo(() => {
+    const box = new THREE.Box3().setFromObject(model);
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const scale = 2.65 / Math.max(size.x, size.y, size.z);
+    return { scale, position: center.multiplyScalar(-scale) };
+  }, [model]);
+  const visibleIds = useMemo(() => new Set(visibleStructureIds), [visibleStructureIds]);
+  const expectedIds = useMemo(() => organInfo.structures.map((structure) => structure.id), [organInfo]);
+  const validIds = useMemo(() => new Set(expectedIds), [expectedIds]);
+  const breathingTargets = useMemo(() => {
+    const targets: THREE.Object3D[] = [];
+    model.traverse((object) => {
+      if (object instanceof THREE.Mesh && getStructureId(object).includes("lobe")) {
+        object.userData.baseScale = object.scale.clone();
+        targets.push(object);
+      }
+    });
+    return targets;
+  }, [model]);
+
+  useEffect(() => {
+    model.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      const id = getStructureId(object);
+      object.visible = visibleIds.has(id) && (!isolateSelected || id === selected);
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      materials.forEach((current) => {
+        const material = current as THREE.MeshStandardMaterial;
+        material.roughness = Math.max(material.roughness, 0.62);
+        material.metalness = 0;
+        material.emissive.set(id === selected ? "#ffffff" : "#000000");
+        material.emissiveIntensity = id === selected ? 0.055 : 0;
+        material.needsUpdate = true;
+      });
+    });
+  }, [model, selected, isolateSelected, visibleIds]);
+
+  useEffect(() => {
+    if (modelTestKey <= 0) return;
+    const found = new Set<string>();
+    let meshCount = 0;
+    model.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      meshCount += 1;
+      const id = getStructureId(object);
+      if (validIds.has(id)) found.add(id);
+    });
+    const missing = expectedIds.filter((id) => !found.has(id));
+    onModelTestResult({ total: expectedIds.length, loaded: expectedIds.length - missing.length, meshCount, missing });
+  }, [model, modelTestKey, onModelTestResult, expectedIds, validIds]);
+
+  const breathPhase = useRef(0);
+  const lastPhaseUpdate = useRef(0);
+  useFrame((state, delta) => {
+    if (organ !== "lungs") return;
+    if (playing) breathPhase.current = (breathPhase.current + delta * respiratoryRate / 60) % 1;
+    const phase = breathPhase.current;
+    const inspiration = playing && phase < 0.42 ? Math.sin((phase / 0.42) * Math.PI) : 0;
+    const expansion = 1 + inspiration * 0.025;
+    for (const target of breathingTargets) {
+      const base = target.userData.baseScale as THREE.Vector3;
+      target.scale.set(base.x * expansion, base.y * expansion, base.z * expansion);
+    }
+    if (state.clock.elapsedTime - lastPhaseUpdate.current > 0.12) {
+      lastPhaseUpdate.current = state.clock.elapsedTime;
+      onRespiratoryPhase(Math.round(phase * 100), phase < 0.42 ? "Inspiration" : "Expiration");
+    }
+  });
+
+  return (
+    <>
+      <group scale={bounds.scale} position={bounds.position}>
+        <primitive
+          object={model}
+          onClick={(event: ThreeEvent<MouseEvent>) => {
+            event.stopPropagation();
+            let object: THREE.Object3D | null = event.object;
+            while (object && !(object instanceof THREE.Mesh)) object = object.parent;
+            if (!object) return;
+            const id = getStructureId(object);
+            if (validIds.has(id)) onSelect(id);
+          }}
+        />
+      </group>
+      <CameraRig autoRotate={autoRotate} resetViewKey={resetViewKey} />
+    </>
+  );
+}
+
 function CameraRig({ autoRotate, resetViewKey }: { autoRotate: boolean; resetViewKey: number }) {
   const controls = useRef<any>(null);
   const { camera } = useThree();
@@ -305,22 +415,29 @@ export default function OrganViewer(props: Props) {
       <directionalLight position={[5, 1, -4]} intensity={1.65} color="#b9ddff" />
       <spotLight position={[0, 5, 3]} angle={0.55} penumbra={0.8} intensity={1.15} color="#d5fff0" />
       <pointLight position={[0, -2.5, 3]} intensity={0.55} color="#e89b83" />
-      <HeartMesh
-        selected={props.selected}
-        onSelect={props.onSelect}
-        playing={props.playing}
-        heartRate={props.heartRate}
-        isolateSelected={props.isolateSelected}
-        visibleStructureIds={props.visibleStructureIds}
-        onPhaseChange={props.onPhaseChange}
-        modelTestKey={props.modelTestKey}
-        onModelTestResult={props.onModelTestResult}
-      />
+      {props.organ === "heart" ? (
+        <HeartMesh
+          selected={props.selected}
+          onSelect={props.onSelect}
+          playing={props.playing}
+          heartRate={props.heartRate}
+          isolateSelected={props.isolateSelected}
+          visibleStructureIds={props.visibleStructureIds}
+          onPhaseChange={props.onPhaseChange}
+          modelTestKey={props.modelTestKey}
+          onModelTestResult={props.onModelTestResult}
+        />
+      ) : (
+        <OrganMesh {...props} />
+      )}
       <ContactShadows position={[0, -1.42, 0]} opacity={0.34} scale={3.7} blur={2.4} far={2.5} resolution={256} />
-      <CameraRig autoRotate={props.autoRotate} resetViewKey={props.resetViewKey} />
+      {props.organ === "heart" && <CameraRig autoRotate={props.autoRotate} resetViewKey={props.resetViewKey} />}
     </Canvas>
   );
 }
 
 useGLTF.preload("/models/heart.glb");
 useGLTF.preload("/models/heart-components.glb");
+useGLTF.preload("/models/lungs.glb");
+useGLTF.preload("/models/kidney.glb");
+useGLTF.preload("/models/skin.glb");
