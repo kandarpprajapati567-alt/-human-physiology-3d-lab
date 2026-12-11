@@ -1,7 +1,7 @@
 "use client";
 
-import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
-import { OrbitControls, useGLTF } from "@react-three/drei";
+import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { ContactShadows, OrbitControls, useGLTF } from "@react-three/drei";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { OrganKey } from "@/lib/organs";
@@ -13,6 +13,9 @@ type Props = {
   onSelect: (id: string) => void;
   playing: boolean;
   heartRate: number;
+  autoRotate: boolean;
+  isolateSelected: boolean;
+  resetViewKey: number;
   onPhaseChange: (progress: number, phase: PhaseName) => void;
 };
 
@@ -30,12 +33,14 @@ const palette: Record<string, string> = {
   "right-coronary": "#d4a777",
 };
 
-function HeartMesh({ selected, onSelect, playing, heartRate, onPhaseChange }: Omit<Props, "organ">) {
+function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, onPhaseChange }: Omit<Props, "organ" | "autoRotate" | "resetViewKey">) {
   const { scene } = useGLTF("/models/heart.glb");
   const model = useMemo(() => {
     const clone = scene.clone(true);
     clone.traverse((object) => {
       if (object instanceof THREE.Mesh) {
+        object.castShadow = true;
+        object.receiveShadow = true;
         object.material = Array.isArray(object.material)
           ? object.material.map((material) => material.clone())
           : object.material.clone();
@@ -43,6 +48,7 @@ function HeartMesh({ selected, onSelect, playing, heartRate, onPhaseChange }: Om
     });
     return clone;
   }, [scene]);
+
   const bounds = useMemo(() => {
     const box = new THREE.Box3().setFromObject(model);
     const center = box.getCenter(new THREE.Vector3());
@@ -70,20 +76,22 @@ function HeartMesh({ selected, onSelect, playing, heartRate, onPhaseChange }: Om
       const id = object.userData.structureId || object.name;
       const baseColor = palette[id];
       if (!baseColor) return;
+      object.visible = !isolateSelected || id === selected;
       const currentMaterials = Array.isArray(object.material) ? object.material : [object.material];
       currentMaterials.forEach((current) => {
         const material = current as THREE.MeshStandardMaterial;
         material.color.set(baseColor);
-        material.roughness = 0.4;
-        material.metalness = 0.035;
+        material.roughness = 0.48;
+        material.metalness = 0.015;
         material.emissive.set(id === selected ? baseColor : "#000000");
-        material.emissiveIntensity = id === selected ? 0.22 : 0;
+        material.emissiveIntensity = id === selected ? 0.16 : 0;
         material.transparent = false;
         material.opacity = 1;
         material.depthWrite = true;
+        material.needsUpdate = true;
       });
     });
-  }, [model, selected]);
+  }, [model, selected, isolateSelected]);
 
   useFrame((state, delta) => {
     if (playing) phaseRef.current = (phaseRef.current + delta * heartRate / 60) % 1;
@@ -119,28 +127,57 @@ function HeartMesh({ selected, onSelect, playing, heartRate, onPhaseChange }: Om
   );
 }
 
+function CameraRig({ autoRotate, resetViewKey }: { autoRotate: boolean; resetViewKey: number }) {
+  const controls = useRef<any>(null);
+  const { camera } = useThree();
+
+  useEffect(() => {
+    camera.position.set(0, 0, 5.1);
+    controls.current?.target.set(0, 0, 0);
+    controls.current?.update();
+  }, [camera, resetViewKey]);
+
+  return (
+    <OrbitControls
+      ref={controls}
+      enableDamping
+      dampingFactor={0.075}
+      enablePan={false}
+      minDistance={2.8}
+      maxDistance={9}
+      autoRotate={autoRotate}
+      autoRotateSpeed={0.8}
+      rotateSpeed={0.72}
+      zoomSpeed={0.8}
+    />
+  );
+}
+
 export default function OrganViewer(props: Props) {
   return (
     <Canvas
       dpr={[1, 1.5]}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.12 }}
-      camera={{ position: [0, 0, 5.1], fov: 38, near: 0.1, far: 100 }}
+      shadows
+      gl={{ antialias: true, alpha: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}
+      camera={{ position: [0, 0, 5.1], fov: 36, near: 0.1, far: 100 }}
     >
-      <color attach="background" args={["#102126"]} />
-      <ambientLight intensity={0.42} />
-      <hemisphereLight args={["#fff1e7", "#302a35", 1.45]} />
-      <directionalLight position={[-4, 6, 6]} intensity={3.1} color="#fff0df" castShadow />
-      <directionalLight position={[5, 1, -4]} intensity={1.8} color="#c9e4ff" />
-      <pointLight position={[0, -3, 3]} intensity={0.8} color="#e89b83" />
-      <pointLight position={[0, 4, -3]} intensity={1.25} color="#7fd8c0" />
+      <color attach="background" args={["#0b1b20"]} />
+      <ambientLight intensity={0.32} />
+      <hemisphereLight args={["#fff0e4", "#1d3038", 1.15]} />
+      <directionalLight position={[-4, 6, 6]} intensity={2.7} color="#fff0df" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
+      <directionalLight position={[5, 1, -4]} intensity={1.65} color="#b9ddff" />
+      <spotLight position={[0, 5, 3]} angle={0.55} penumbra={0.8} intensity={1.15} color="#d5fff0" />
+      <pointLight position={[0, -2.5, 3]} intensity={0.55} color="#e89b83" />
       <HeartMesh
         selected={props.selected}
         onSelect={props.onSelect}
         playing={props.playing}
         heartRate={props.heartRate}
+        isolateSelected={props.isolateSelected}
         onPhaseChange={props.onPhaseChange}
       />
-      <OrbitControls enableDamping enablePan={false} minDistance={2.8} maxDistance={9} />
+      <ContactShadows position={[0, -1.42, 0]} opacity={0.34} scale={3.7} blur={2.4} far={2.5} resolution={256} />
+      <CameraRig autoRotate={props.autoRotate} resetViewKey={props.resetViewKey} />
     </Canvas>
   );
 }
