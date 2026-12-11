@@ -32,9 +32,7 @@ const structureAliases: Record<string, string> = {
   "fma50039": "right-coronary", "right-coronary-artery": "right-coronary",
   "ascending-aorta": "ascending-aorta", "aortic-arch": "aortic-arch",
   "arch-of-aorta": "aortic-arch", "pulmonary-trunk": "pulmonary-trunk",
-  "superior-vena-cava": "superior-vena-cava", "wall-of-right-atrium": "right-atrium",
-  "wall-of-left-atrium": "left-atrium", "wall-of-ventricle": "ventricular-wall",
-  "cavity-of-right-ventricle": "right-ventricle", "cavity-of-left-ventricle": "left-ventricle",
+  "superior-vena-cava": "superior-vena-cava",
   // Supplemental BodyParts3D structures (valve leaflets, cusps, papillary muscles and vessels).
   "fma7238": "tricuspid-anterior-leaflet", "anterior-leaflet-of-tricuspid-valve": "tricuspid-anterior-leaflet",
   "fma7239": "tricuspid-posterior-leaflet", "posterior-leaflet-of-tricuspid-valve": "tricuspid-posterior-leaflet",
