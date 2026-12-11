@@ -8,8 +8,9 @@ An interactive physiology learning environment. The heart module now uses a real
 - Supplemental anatomy: individual tricuspid and mitral leaflets, aortic and pulmonary valve cusps, four papillary muscle groups, proximal inferior vena cava and proximal segments of all four pulmonary veins.
 - Touch/mouse orbit and zoom.
 - Select a structure to read its function and the limits of its representation.
-- Three-phase cardiac-cycle animation: ventricular systole, passive diastolic filling and atrial systole, with adjustable heart rate. Ventricular cavity surfaces and papillary muscles receive illustrative contraction deformation.
-- Illustrative deformation includes the atrial walls, ventricular wall and ventricular cavity surfaces; it is not a validated biomechanical model.
+- Three-phase cardiac-cycle animation: ventricular systole, passive diastolic filling and atrial systole, with adjustable heart rate. Myocardial and cavity meshes receive radial squeeze, longitudinal shortening and subtle torsion; atria and papillary muscles respond in their respective phases.
+- Chamber blood pools visibly fill/empty, and phase-gated red/blue particle streams travel between the available chamber and vessel mesh bounds. Valve leaflets/cusps receive a small phase-linked flex.
+- Deformation and valve flex are illustrative visual effects, not validated biomechanical or pressure-driven tissue mechanics.
 - Phase-based AV/semilunar valve-state teaching, blood-flow route and cardiac conduction pathway explanation.
 - ECG teaching trace with P/QRS/T labels paced by the same cycle progress.
 - Cardiac output calculator: heart rate × stroke volume.
@@ -38,7 +39,7 @@ Changes include selection grouping, axis conversion, recentering, scaling, trian
 
 ## Simulation limitations
 
-The cardiac-cycle display is an educational visualization, not a validated biomechanical model. Atrial and ventricular wall/cavity deformation is illustrative, not measured myocardium mechanics. The displayed cycle uses an approximate teaching split (37.5% ventricular systole, 50% diastole and 12.5% atrial systole); real phase durations vary with heart rate and physiology. Cardiac output is calculated from the user-selected heart rate and stroke volume; neither value is measured from a person. Valve states are phase-based teaching labels only: valve leaflets are not present or animated in the 3D asset. The ECG is a synthetic teaching waveform, not a measured tracing or electrophysiology simulation. The application does not solve blood-flow fluid dynamics, intracardiac pressure, or clinical predictions.
+The cardiac-cycle display is an educational visualization, not a validated biomechanical model. Atrial and ventricular wall/cavity deformation is illustrative, not measured myocardium mechanics. The displayed cycle uses an approximate teaching split (37.5% ventricular systole, 50% diastole and 12.5% atrial systole); real phase durations vary with heart rate and physiology. Cardiac output is calculated from the user-selected heart rate and stroke volume; neither value is measured from a person. Valve leaflets/cusps are separate static source meshes with a small phase-linked illustrative flex; true hinge pivots, chordal tension and pressure-driven opening are not simulated. The ECG is a synthetic teaching waveform, not a measured tracing or electrophysiology simulation. Blood pools and moving particles are stylized 3D overlays positioned from anatomical mesh bounds. They are not a CFD solver, do not calculate pressure or wall shear, and do not represent measured chamber volumes or clinical predictions.
 
 The 31 selectable groups now include separate valve leaflets/cusps and papillary muscle meshes. The supplemental vascular meshes show only proximal segments of the inferior vena cava and four pulmonary veins, not their complete courses or trees. Interatrial/interventricular septa, chordae tendineae and the cardiac conduction system are not separate 3D meshes in this asset selection and must not be inferred from it.
 
