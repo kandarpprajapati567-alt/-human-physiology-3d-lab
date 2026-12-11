@@ -1,6 +1,6 @@
 "use client";
 
-import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, useGLTF } from "@react-three/drei";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -106,7 +106,7 @@ function HeartMesh({ selected, onSelect, playing, heartRate, onPhaseChange }: Om
     <group scale={bounds.scale} position={bounds.position}>
       <primitive
         object={model}
-        onClick={(event: ThreeEvent<MouseEvent>) => {
+        onClick={(event) => {
           event.stopPropagation();
           let object: THREE.Object3D | null = event.object;
           while (object && !(object instanceof THREE.Mesh)) object = object.parent;
