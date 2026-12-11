@@ -1,26 +1,49 @@
 # Anatomica — Human Physiology 3D Lab
 
-An interactive physiology learning environment. The heart module now uses a real anatomical mesh from BodyParts3D instead of the previous procedural primitive model.
+An interactive, mobile-friendly physiology learning environment built around real anatomical reference meshes and organ-specific teaching simulations. The application currently contains four enabled organ modules: heart, lungs, kidneys and skin.
 
-## Current verified scope
+## Verified organ modules
 
-- Heart: 31 selectable anatomical mesh groups: 11 base groups plus 20 supplemental structures from the official BodyParts3D PART-OF mesh archive.
-- Supplemental anatomy: individual tricuspid and mitral leaflets, aortic and pulmonary valve cusps, four papillary muscle groups, proximal inferior vena cava and proximal segments of all four pulmonary veins.
-- Touch/mouse orbit and zoom.
-- Select a structure to read its function and the limits of its representation.
-- Three-phase cardiac-cycle animation: ventricular systole, passive diastolic filling and atrial systole, with adjustable heart rate. Ventricular cavity surfaces and papillary muscles receive illustrative contraction deformation.
-- Illustrative deformation includes the atrial walls, ventricular wall and ventricular cavity surfaces; it is not a validated biomechanical model.
-- Phase-based AV/semilunar valve-state teaching, blood-flow route and cardiac conduction pathway explanation.
-- ECG teaching trace with P/QRS/T labels paced by the same cycle progress.
+### Heart
+- 31 selectable anatomical mesh groups.
+- Individual atrial/ventricular structures, great vessels, valve leaflets and cusps, papillary muscle groups and selected pulmonary veins/IVC segments.
+- Three-phase cardiac-cycle teaching animation with adjustable heart rate.
 - Cardiac output calculator: heart rate × stroke volume.
-- Other organ tabs remain visible but disabled until their own anatomical assets and simulations are ready. No placeholder primitive organs are presented as real anatomy.
+- ECG teaching trace with P/QRS/T labels.
+- Phase-based valve-state explanations and blood-flow pathway.
+
+### Lungs
+- 15 selectable mesh groups: five lung lobes, trachea, right/left main bronchi, pulmonary arteries and veins, and an alveolar inset.
+- Illustrative inspiration/expiration expansion with adjustable respiratory rate.
+- Minute ventilation and alveolar ventilation calculators using an assumed 150 mL anatomical dead space.
+- Airflow pathway and alveolar gas-exchange explanation.
+
+### Kidneys
+- 10 selectable mesh groups: right/left kidneys, renal arteries, ureters, urinary bladder, urethra, kidney cross-section and nephron inset.
+- Adjustable GFR, renal plasma flow and urine-flow teaching inputs.
+- Filtration fraction, daily filtrate, estimated reabsorption and daily urine output calculations.
+- Nephron pathway explanation.
+
+### Skin
+- 2 selectable mesh groups: BodyParts3D skin surface and a skin cross-section inset.
+- Adjustable ambient temperature.
+- Illustrative sweat-rate and cutaneous-vasodilation response indicators.
+- Epidermis, dermis, hypodermis and appendage explanations.
+
+## Interaction and verification
+
+- Touch/mouse orbit, zoom, automatic rotation, selection isolation and camera reset.
+- Searchable anatomical structure list with function and model-scope notes.
+- Visible Test model control checks every expected mesh group and reports loaded/missing groups.
+- Desktop and 390 px mobile browser smoke tests passed for all four modules. All five GLB assets returned HTTP 200; model tests passed 31/31, 15/15, 10/10 and 2/2 respectively; no JavaScript console errors or mobile horizontal overflow were observed.
+- npm run build passes. npm audit reports no known vulnerabilities.
 
 ## Run locally
 
 Requires Node.js 20.9+ (Node 22 recommended).
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -30,16 +53,21 @@ Open http://localhost:3000.
 
 Next.js 15, React 19, TypeScript, Three.js, React Three Fiber and Drei.
 
-## Anatomical asset and licence
+## Anatomical assets and licences
 
-The base heart GLB and supplemental heart-components GLB are derived from BodyParts3D 4.0, the Database Center for Life Science (DBCLS), distributed under CC BY 4.0. Both asset hashes, FMA/FJ source mappings, coordinate transform, source archives and required attribution are recorded in `public/models/manifest.json` and `public/models/ATTRIBUTION.md`.
+- BodyParts3D 4.0 assets are derived from the Database Center for Life Science (DBCLS) dataset under CC BY 4.0.
+- Mint cross-section/microstructure insets are published under CC0 1.0.
+- Per-model source URLs, licences, file sizes, SHA-256 hashes and structure mappings are recorded in public/models/manifest.json and public/models/ATTRIBUTION.md.
+- Changes include anatomical grouping, coordinate conversion, recentering/scaling, mesh conversion, recomputed normals and display-material adjustments. DBCLS does not endorse this application.
 
-Changes include selection grouping, axis conversion, recentering, scaling, triangulation, recomputed normals, GLB conversion and illustrative display colors. DBCLS does not endorse this application. The source dataset notes that some representations may be missing or incorrect; consult the structure notes in the interface.
+## Educational scope and limitations
 
-## Simulation limitations
+This is a learning aid, not a clinical atlas, diagnostic tool or patient-specific simulator.
 
-The cardiac-cycle display is an educational visualization, not a validated biomechanical model. Atrial and ventricular wall/cavity deformation is illustrative, not measured myocardium mechanics. The displayed cycle uses an approximate teaching split (37.5% ventricular systole, 50% diastole and 12.5% atrial systole); real phase durations vary with heart rate and physiology. Cardiac output is calculated from the user-selected heart rate and stroke volume; neither value is measured from a person. Valve states are phase-based teaching labels only: valve leaflets are not present or animated in the 3D asset. The ECG is a synthetic teaching waveform, not a measured tracing or electrophysiology simulation. The application does not solve blood-flow fluid dynamics, intracardiac pressure, or clinical predictions.
+- Heart deformation and cardiac-cycle timing are illustrative, not validated myocardial biomechanics. Valve states are phase-based teaching labels; valve leaflets are static meshes. The ECG is synthetic, not a measured tracing. Blood-flow fluid dynamics, pressure and electrophysiology are not solved.
+- Lung expansion is a subtle illustrative animation, not a pressure-driven or fluid-dynamics simulation. The alveolar inset is not to scale. Ventilation values are calculations from user-selected inputs, not measured pulmonary function.
+- Kidney cross-section and nephron models are illustrative, not-to-scale integrated meshes. The renal calculator does not simulate segment-specific transport, hormonal feedback or individual nephron physiology.
+- Skin cross-section is an integrated mesh; epidermis, dermis, hypodermis and appendages are explained but not individually selectable. Sweat and vasodilation responses are illustrative and not validated predictions.
+- Source datasets may contain missing or incorrect representations. Read the model-scope notes in the interface and the attribution file before redistributing assets.
 
-The 31 selectable groups now include separate valve leaflets/cusps and papillary muscle meshes. The supplemental vascular meshes show only proximal segments of the inferior vena cava and four pulmonary veins, not their complete courses or trees. Interatrial/interventricular septa, chordae tendineae and the cardiac conduction system are not separate 3D meshes in this asset selection and must not be inferred from it.
-
-The valve meshes are static anatomical references; valve opening/closure is represented by phase-based teaching labels, not articulated leaflet mechanics. The papillary muscle deformation is illustrative and does not model chordal tension. The lungs, kidney and skin modules will be enabled only after suitable anatomical meshes and organ-specific simulations are integrated and checked.
+Additional organ systems may be added after their anatomical sources and simulations are separately reviewed and tested.
