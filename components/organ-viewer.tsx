@@ -2,7 +2,7 @@
 
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { ContactShadows, OrbitControls, useGLTF } from "@react-three/drei";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import * as THREE from "three";
 import { organs, type OrganKey } from "@/lib/organs";
 
@@ -103,7 +103,7 @@ type Deformer = {
   position: THREE.BufferAttribute;
   original: Float32Array;
   center: THREE.Vector3;
-  kind: "ventricle" | "atrium" | "papillary";
+  kind: "ventricle" | "atrium" | "papillary" | "av-valve" | "semilunar-valve";
 };
 
 function smoothPulse(phase: number, start: number, peak: number, end: number) {
@@ -114,6 +114,60 @@ function smoothPulse(phase: number, start: number, peak: number, end: number) {
   }
   const t = (phase - peak) / (end - peak);
   return 1 - t * t * (3 - 2 * t);
+}
+
+type FlowMode = "filling" | "ejecting" | "continuous";
+type AnatomicalRegion = { center: THREE.Vector3; size: THREE.Vector3 };
+
+function buildFlowCurve(from: THREE.Vector3, to: THREE.Vector3, bend: number) {
+  const middle = from.clone().lerp(to, 0.5);
+  middle.z += bend;
+  return new THREE.CatmullRomCurve3([from.clone(), middle, to.clone()], false, "centripetal");
+}
+
+function FlowStream({ curve, color, radius, mode, phaseRef }: {
+  curve: THREE.CatmullRomCurve3;
+  color: string;
+  radius: number;
+  mode: FlowMode;
+  phaseRef: MutableRefObject<number>;
+}) {
+  const particles = useRef<Array<THREE.Mesh | null>>([]);
+  const track = useRef<THREE.Mesh>(null);
+  const tube = useMemo(() => new THREE.TubeGeometry(curve, 48, radius, 7, false), [curve, radius]);
+
+  useEffect(() => () => tube.dispose(), [tube]);
+
+  useFrame(() => {
+    const phase = phaseRef.current;
+    const active = mode === "continuous" ||
+      (mode === "filling" ? phase >= 0.375 : phase < 0.375);
+    if (track.current) track.current.visible = active;
+    particles.current.forEach((particle, index) => {
+      if (!particle) return;
+      particle.visible = active;
+      if (!active) return;
+      const cycleProgress = mode === "ejecting"
+        ? phase / 0.375
+        : mode === "filling"
+          ? (phase - 0.375) / 0.625
+          : phase;
+      const progress = (cycleProgress + index / 4) % 1;
+      particle.position.copy(curve.getPointAt(progress));
+    });
+  });
+
+  return <>
+    <mesh ref={track} geometry={tube} renderOrder={1}>
+      <meshBasicMaterial color={color} transparent opacity={0.2} depthWrite={false} />
+    </mesh>
+    {Array.from({ length: 4 }, (_, index) => (
+      <mesh key={index} ref={node => { particles.current[index] = node; }} visible={false} renderOrder={3}>
+        <sphereGeometry args={[radius * 1.55, 10, 8]} />
+        <meshBasicMaterial color={color} transparent opacity={0.95} depthWrite={false} />
+      </mesh>
+    ))}
+  </>;
 }
 
 function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, visibleStructureIds, onPhaseChange, modelTestKey, onModelTestResult }: Omit<Props, "organ" | "autoRotate" | "resetViewKey" | "respiratoryRate" | "onRespiratoryPhase">) {
@@ -152,7 +206,9 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
       const id = getStructureId(object);
       const kind = id === "ventricular-wall" || id === "right-ventricle" || id === "left-ventricle" ? "ventricle"
         : id === "right-atrium" || id === "left-atrium" ? "atrium"
-        : id.includes("papillary-muscle") ? "papillary" : null;
+        : id.includes("papillary-muscle") ? "papillary"
+        : id.startsWith("tricuspid-") || id.startsWith("mitral-") ? "av-valve"
+        : (id.startsWith("aortic-") || id.startsWith("pulmonary-")) && id.includes("cusp") ? "semilunar-valve" : null;
       if (!kind) return;
       const geometry = object.geometry as THREE.BufferGeometry;
       const position = geometry.getAttribute("position") as THREE.BufferAttribute;
@@ -173,6 +229,58 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
   const lastUiUpdate = useRef(0);
   const lastNormalUpdate = useRef(0);
   const pulseGroup = useRef<THREE.Group>(null);
+  const regions = useMemo(() => {
+    model.updateMatrixWorld(true);
+    const targetIds = new Set([
+      "right-atrium", "left-atrium", "right-ventricle", "left-ventricle",
+      "superior-vena-cava", "inferior-vena-cava", "pulmonary-trunk", "ascending-aorta",
+      "right-superior-pulmonary-vein", "right-inferior-pulmonary-vein",
+      "left-superior-pulmonary-vein", "left-inferior-pulmonary-vein"
+    ]);
+    const boxes = new Map<string, THREE.Box3>();
+    model.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      const id = getStructureId(object);
+      if (!targetIds.has(id)) return;
+      const box = new THREE.Box3().setFromObject(object);
+      if (box.isEmpty()) return;
+      const existing = boxes.get(id);
+      if (existing) existing.union(box);
+      else boxes.set(id, box);
+    });
+    const result: Record<string, AnatomicalRegion> = {};
+    boxes.forEach((box, id) => {
+      result[id] = { center: box.getCenter(new THREE.Vector3()), size: box.getSize(new THREE.Vector3()) };
+    });
+    return result;
+  }, [model]);
+
+  const flowStreams = useMemo(() => {
+    const definitions: Array<{ from: string; to: string; color: string; mode: FlowMode; bend: number }> = [
+      { from: "superior-vena-cava", to: "right-atrium", color: "#8f2637", mode: "continuous", bend: 0.02 },
+      { from: "inferior-vena-cava", to: "right-atrium", color: "#8f2637", mode: "continuous", bend: -0.02 },
+      { from: "right-atrium", to: "right-ventricle", color: "#8f2637", mode: "filling", bend: 0.025 },
+      { from: "right-ventricle", to: "pulmonary-trunk", color: "#8f2637", mode: "ejecting", bend: -0.02 },
+      { from: "right-superior-pulmonary-vein", to: "left-atrium", color: "#d64b50", mode: "continuous", bend: 0.02 },
+      { from: "right-inferior-pulmonary-vein", to: "left-atrium", color: "#d64b50", mode: "continuous", bend: -0.02 },
+      { from: "left-superior-pulmonary-vein", to: "left-atrium", color: "#d64b50", mode: "continuous", bend: 0.025 },
+      { from: "left-inferior-pulmonary-vein", to: "left-atrium", color: "#d64b50", mode: "continuous", bend: -0.025 },
+      { from: "left-atrium", to: "left-ventricle", color: "#d64b50", mode: "filling", bend: -0.02 },
+      { from: "left-ventricle", to: "ascending-aorta", color: "#d64b50", mode: "ejecting", bend: 0.02 }
+    ];
+    return definitions.flatMap((item) => {
+      const start = regions[item.from];
+      const end = regions[item.to];
+      if (!start || !end) return [];
+      const span = Math.max(start.size.length(), end.size.length());
+      return [{
+        ...item,
+        curve: buildFlowCurve(start.center, end.center, span * item.bend),
+        radius: Math.max(0.004, span * 0.008)
+      }];
+    });
+  }, [regions]);
+
   const visibleIds = useMemo(() => new Set(visibleStructureIds), [visibleStructureIds]);
 
   useEffect(() => {
@@ -220,15 +328,39 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
     if (pulseGroup.current) pulseGroup.current.scale.setScalar(1 - ventricularContraction * 0.022);
 
     for (const deformer of deformers) {
+      const isValve = deformer.kind === "av-valve" || deformer.kind === "semilunar-valve";
       const amount = deformer.kind === "atrium" ? atrialContraction : ventricularContraction;
-      const radial = 1 - amount * (deformer.kind === "ventricle" ? 0.13 : deformer.kind === "papillary" ? 0.025 : 0.07);
-      const longitudinal = 1 - amount * (deformer.kind === "ventricle" ? 0.065 : 0.04);
+      const radial = 1 - amount * (
+        deformer.kind === "ventricle" ? 0.105 :
+        deformer.kind === "papillary" ? 0.018 :
+        deformer.kind === "atrium" ? 0.055 : 0.012
+      );
+      const longitudinal = 1 - amount * (deformer.kind === "ventricle" ? 0.052 : 0.025);
+      const twist = amount * (deformer.kind === "ventricle" ? 0.035 : 0.012);
       const source = deformer.original;
       const target = deformer.position.array as unknown as Float32Array;
+      const box = deformer.mesh.geometry.boundingBox;
+      const halfY = Math.max(0.0001, (box?.getSize(new THREE.Vector3()).y ?? 1) * 0.5);
+      const valveFlex = isValve
+        ? (deformer.kind === "av-valve" ? 1 - ventricularContraction : ventricularContraction)
+          * (box?.getSize(new THREE.Vector3()).length() ?? 1) * 0.008
+        : 0;
       for (let i = 0; i < source.length; i += 3) {
-        target[i] = deformer.center.x + (source[i] - deformer.center.x) * radial;
-        target[i + 1] = deformer.center.y + (source[i + 1] - deformer.center.y) * longitudinal;
-        target[i + 2] = deformer.center.z + (source[i + 2] - deformer.center.z) * radial;
+        const x = source[i] - deformer.center.x;
+        const y = source[i + 1] - deformer.center.y;
+        const z = source[i + 2] - deformer.center.z;
+        if (isValve) {
+          const hingeWeight = THREE.MathUtils.clamp((y / halfY + 1) * 0.5, 0, 1);
+          target[i] = source[i] + valveFlex * hingeWeight * (x >= 0 ? 1 : -1);
+          target[i + 1] = source[i + 1] - valveFlex * hingeWeight * 0.25;
+          target[i + 2] = source[i + 2] + valveFlex * hingeWeight * (z >= 0 ? 0.5 : -0.5);
+        } else {
+          const angle = twist * THREE.MathUtils.clamp((y / halfY + 1) * 0.5, 0, 1);
+          const cos = Math.cos(angle), sin = Math.sin(angle);
+          target[i] = deformer.center.x + (x * cos - z * sin) * radial;
+          target[i + 1] = deformer.center.y + y * longitudinal;
+          target[i + 2] = deformer.center.z + (x * sin + z * cos) * radial;
+        }
       }
       deformer.position.needsUpdate = true;
     }
@@ -259,6 +391,18 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
           if (palette[id]) onSelect(id);
         }}
       />
+      {!isolateSelected && flowStreams.map((stream) => (
+        visibleIds.has(stream.from) && visibleIds.has(stream.to)
+          ? <FlowStream
+              key={stream.from + "-" + stream.to}
+              curve={stream.curve}
+              color={stream.color}
+              radius={stream.radius}
+              mode={stream.mode}
+              phaseRef={phaseRef}
+            />
+          : null
+      ))}
       </group>
     </group>
   );
