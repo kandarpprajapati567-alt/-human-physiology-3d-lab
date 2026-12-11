@@ -15,6 +15,7 @@ type Props = {
   heartRate: number;
   autoRotate: boolean;
   isolateSelected: boolean;
+  visibleStructureIds: string[];
   resetViewKey: number;
   onPhaseChange: (progress: number, phase: PhaseName) => void;
 };
@@ -32,7 +33,7 @@ const structureAliases: Record<string, string> = {
 
 function getStructureId(object: THREE.Object3D) {
   const raw = String(object.userData.structureId || object.name || "").toLowerCase();
-  const normalized = raw.replace(/[\\s_]+/g, "-");
+  const normalized = raw.replace(/[\s_-]+/g, "-");
   return structureAliases[normalized] || normalized;
 }
 
@@ -68,7 +69,7 @@ function smoothPulse(phase: number, start: number, peak: number, end: number) {
   return 1 - t * t * (3 - 2 * t);
 }
 
-function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, onPhaseChange }: Omit<Props, "organ" | "autoRotate" | "resetViewKey">) {
+function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, visibleStructureIds, onPhaseChange }: Omit<Props, "organ" | "autoRotate" | "resetViewKey">) {
   const { scene } = useGLTF("/models/heart.glb");
   const model = useMemo(() => {
     const clone = scene.clone(true);
@@ -118,13 +119,15 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, on
   const phaseRef = useRef(0.12);
   const lastUiUpdate = useRef(0);
   const lastNormalUpdate = useRef(0);
+  const pulseGroup = useRef<THREE.Group>(null);
+  const visibleIds = useMemo(() => new Set(visibleStructureIds), [visibleStructureIds]);
 
   useEffect(() => {
     model.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
       const id = getStructureId(object);
       const baseColor = palette[id];
-      object.visible = !isolateSelected || id === selected;
+      object.visible = visibleIds.has(id) && (!isolateSelected || id === selected);
       if (!baseColor) return;
       const currentMaterials = Array.isArray(object.material) ? object.material : [object.material];
       currentMaterials.forEach((current) => {
@@ -140,18 +143,19 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, on
         material.needsUpdate = true;
       });
     });
-  }, [model, selected, isolateSelected]);
+  }, [model, selected, isolateSelected, visibleIds]);
 
   useFrame((state, delta) => {
     if (playing) phaseRef.current = (phaseRef.current + delta * heartRate / 60) % 1;
     const phase = phaseRef.current;
     const ventricularContraction = smoothPulse(phase, 0.08, 0.23, 0.43);
     const atrialContraction = smoothPulse(phase, 0.88, 0.95, 1.0);
+    if (pulseGroup.current) pulseGroup.current.scale.setScalar(1 - ventricularContraction * 0.022);
 
     for (const deformer of deformers) {
       const amount = deformer.kind === "ventricle" ? ventricularContraction : atrialContraction;
-      const radial = 1 - amount * (deformer.kind === "ventricle" ? 0.075 : 0.035);
-      const longitudinal = 1 - amount * (deformer.kind === "ventricle" ? 0.035 : 0.018);
+      const radial = 1 - amount * (deformer.kind === "ventricle" ? 0.13 : 0.07);
+      const longitudinal = 1 - amount * (deformer.kind === "ventricle" ? 0.065 : 0.04);
       const source = deformer.original;
       const target = deformer.position.array as unknown as Float32Array;
       for (let i = 0; i < source.length; i += 3) {
@@ -175,7 +179,7 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, on
   });
 
   return (
-    <group scale={bounds.scale} position={bounds.position}>
+    <group scale={bounds.scale} position={bounds.position}>\n      <group ref={pulseGroup}>
       <primitive
         object={model}
         onClick={(event: ThreeEvent<MouseEvent>) => {
