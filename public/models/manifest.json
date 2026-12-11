@@ -67,5 +67,196 @@
       "fma": "FMA50039",
       "sourceName": "right coronary artery"
     }
+  ],
+  "supplementalModel": {
+    "file": "heart-components.glb",
+    "bytes": 1021668,
+    "sha256": "96edcc18366fddbe1a542470b7726dcfcaf5a05d2b982c532e48b531f68634e8",
+    "sourceArchive": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_BP3D_4.0_obj_99.zip",
+    "sourceTree": "PART-OF",
+    "sourceFileIds": "partof_element_parts.txt",
+    "coordinateTransform": "x'=0.02*x-0.430876; y'=0.02*z-24.9128; z'=-0.02*y-2.264499"
+  },
+  "supplementalStructures": [
+    {
+      "id": "tricuspid-anterior-leaflet",
+      "fma": "FMA7238",
+      "sourceName": "anterior leaflet of tricuspid valve",
+      "sourceFileIds": [
+        "FJ2421"
+      ]
+    },
+    {
+      "id": "tricuspid-posterior-leaflet",
+      "fma": "FMA7239",
+      "sourceName": "posterior leaflet of tricuspid valve",
+      "sourceFileIds": [
+        "FJ2433"
+      ]
+    },
+    {
+      "id": "tricuspid-septal-leaflet",
+      "fma": "FMA7240",
+      "sourceName": "septal leaflet of tricuspid valve",
+      "sourceFileIds": [
+        "FJ2436"
+      ]
+    },
+    {
+      "id": "mitral-anterior-leaflet",
+      "fma": "FMA7242",
+      "sourceName": "anterior leaflet of mitral valve",
+      "sourceFileIds": [
+        "FJ2420"
+      ]
+    },
+    {
+      "id": "mitral-posterior-leaflet",
+      "fma": "FMA7243",
+      "sourceName": "posterior leaflet of mitral valve",
+      "sourceFileIds": [
+        "FJ2432"
+      ]
+    },
+    {
+      "id": "pulmonary-left-anterior-cusp",
+      "fma": "FMA7247",
+      "sourceName": "left anterior cusp of pulmonary valve",
+      "sourceFileIds": [
+        "FJ2417"
+      ]
+    },
+    {
+      "id": "pulmonary-right-anterior-cusp",
+      "fma": "FMA7249",
+      "sourceName": "right anterior cusp of pulmonary valve",
+      "sourceFileIds": [
+        "FJ2434"
+      ]
+    },
+    {
+      "id": "pulmonary-posterior-cusp",
+      "fma": "FMA7250",
+      "sourceName": "posterior cusp of pulmonary valve",
+      "sourceFileIds": [
+        "FJ2427"
+      ]
+    },
+    {
+      "id": "aortic-right-posterior-cusp",
+      "fma": "FMA7252",
+      "sourceName": "right posterior cusp of aortic valve",
+      "sourceFileIds": [
+        "FJ2431"
+      ]
+    },
+    {
+      "id": "aortic-anterior-cusp",
+      "fma": "FMA7253",
+      "sourceName": "anterior cusp of aortic valve",
+      "sourceFileIds": [
+        "FJ2435"
+      ]
+    },
+    {
+      "id": "aortic-left-posterior-cusp",
+      "fma": "FMA7254",
+      "sourceName": "left posterior cusp of aortic valve",
+      "sourceFileIds": [
+        "FJ2426"
+      ]
+    },
+    {
+      "id": "right-ventricle-anterior-papillary-muscle",
+      "fma": "FMA7260",
+      "sourceName": "anterior papillary muscle of right ventricle",
+      "sourceFileIds": [
+        "FJ2419"
+      ]
+    },
+    {
+      "id": "right-ventricle-posterior-papillary-muscle",
+      "fma": "FMA7261",
+      "sourceName": "posterior papillary muscle of right ventricle",
+      "sourceFileIds": [
+        "FJ2430"
+      ]
+    },
+    {
+      "id": "right-ventricle-septal-papillary-muscle",
+      "fma": "FMA7262",
+      "sourceName": "septal papillary muscle of right ventricle",
+      "sourceFileIds": [
+        "FJ2437"
+      ]
+    },
+    {
+      "id": "left-ventricle-lateral-papillary-muscle",
+      "fma": "FMA7264",
+      "sourceName": "lateral papillary muscle of left ventricle",
+      "sourceFileIds": [
+        "FJ2418",
+        "FJ2429"
+      ]
+    },
+    {
+      "id": "inferior-vena-cava",
+      "fma": "FMA10951",
+      "sourceName": "inferior vena cava (proximal segment)",
+      "sourceFileIds": [
+        "FJ3441"
+      ]
+    },
+    {
+      "id": "right-superior-pulmonary-vein",
+      "fma": "FMA49914",
+      "sourceName": "right superior pulmonary vein (proximal segments)",
+      "sourceFileIds": [
+        "FJ3020",
+        "FJ3032",
+        "FJ3030",
+        "FJ3021",
+        "FJ3031",
+        "FJ3034",
+        "FJ3069"
+      ]
+    },
+    {
+      "id": "right-inferior-pulmonary-vein",
+      "fma": "FMA49911",
+      "sourceName": "right inferior pulmonary vein (proximal segments)",
+      "sourceFileIds": [
+        "FJ3040",
+        "FJ3063",
+        "FJ3065"
+      ]
+    },
+    {
+      "id": "left-superior-pulmonary-vein",
+      "fma": "FMA49916",
+      "sourceName": "left superior pulmonary vein (proximal segments)",
+      "sourceFileIds": [
+        "FJ2933",
+        "FJ2925",
+        "FJ2937",
+        "FJ2930",
+        "FJ2938",
+        "FJ2931",
+        "FJ2932",
+        "FJ2939",
+        "FJ2961",
+        "FJ2962"
+      ]
+    },
+    {
+      "id": "left-inferior-pulmonary-vein",
+      "fma": "FMA49913",
+      "sourceName": "left inferior pulmonary vein (proximal segments)",
+      "sourceFileIds": [
+        "FJ2955",
+        "FJ2950",
+        "FJ2944"
+      ]
+    }
   ]
 }
