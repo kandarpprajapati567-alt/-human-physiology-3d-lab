@@ -193,6 +193,7 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
           if (palette[id]) onSelect(id);
         }}
       />
+      </group>
     </group>
   );
 }
