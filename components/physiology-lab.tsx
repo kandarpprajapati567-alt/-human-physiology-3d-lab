@@ -211,7 +211,7 @@ export default function PhysiologyLab() {
             <button onClick={() => { setSelected(organ.structures[0].id); setIsolateSelected(false); }}><Focus size={15}/>Reset selection</button>
           </div>
         </div>
-        <div className="viewer-caption"><span><i className="legend-dot"/> Selected anatomical structure</span>{selectedOrgan === "heart" && <span className="blood-flow-legend"><i className="blood-flow-venous"/> Deoxygenated blood <i className="blood-flow-arterial"/> Oxygenated blood</span>}<span>{organ.modelCredit}</span>{modelTestResult && <span className={modelTestResult.missing.length === 0 ? "model-test-status pass" : "model-test-status fail"}>{modelTestResult.missing.length === 0 ? `MODEL TEST PASS · ${modelTestResult.loaded}/${modelTestResult.total} GROUPS · ${modelTestResult.meshCount} MESHES` : `MODEL TEST REVIEW · ${modelTestResult.loaded}/${modelTestResult.total} · MISSING ${modelTestResult.missing.join(", ")}`}</span>}</div>
+        <div className="viewer-caption"><span><i className="legend-dot"/> Selected anatomical structure</span><span>{organ.modelCredit}</span>{modelTestResult && <span className={modelTestResult.missing.length === 0 ? "model-test-status pass" : "model-test-status fail"}>{modelTestResult.missing.length === 0 ? `MODEL TEST PASS · ${modelTestResult.loaded}/${modelTestResult.total} GROUPS · ${modelTestResult.meshCount} MESHES` : `MODEL TEST REVIEW · ${modelTestResult.loaded}/${modelTestResult.total} · MISSING ${modelTestResult.missing.join(", ")}`}</span>}</div>
       </div>
 
       <aside className="info-column">
