@@ -291,7 +291,7 @@ function OrganMesh({ organ, selected, onSelect, playing, respiratoryRate, onResp
   }, [model]);
   const visibleIds = useMemo(() => new Set(visibleStructureIds), [visibleStructureIds]);
   const expectedIds = useMemo(() => organInfo.structures.map((structure) => structure.id), [organInfo]);
-  const validIds = useMemo(() => new Set(expectedIds), [expectedIds]);
+  const validIds = useMemo(() => new Set<string>(expectedIds), [expectedIds]);
   const breathingTargets = useMemo(() => {
     const targets: THREE.Object3D[] = [];
     model.traverse((object) => {
