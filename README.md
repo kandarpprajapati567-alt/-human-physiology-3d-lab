@@ -7,10 +7,10 @@ An interactive, mobile-friendly physiology learning environment built around rea
 ### Heart
 - 31 selectable anatomical mesh groups.
 - Individual atrial/ventricular structures, great vessels, valve leaflets and cusps, papillary muscle groups and selected pulmonary veins/IVC segments.
-- Three-phase cardiac-cycle teaching animation with adjustable heart rate.
+- Three-phase cardiac-cycle teaching animation with adjustable heart rate, mild ventricular/atrial wall deformation and illustrative valve-leaflet flex.
 - Cardiac output calculator: heart rate × stroke volume.
 - ECG teaching trace with P/QRS/T labels.
-- Phase-based valve-state explanations and blood-flow pathway.
+- Phase-based valve-state explanations and animated blood-pathway particles through the venae cavae, right heart, pulmonary veins, left heart and aorta. These paths are schematic overlays derived from anatomical mesh bounds, not lumen-traced flow.
 
 ### Lungs
 - 15 selectable mesh groups: five lung lobes, trachea, right/left main bronchi, pulmonary arteries and veins, and an alveolar inset.
@@ -64,7 +64,7 @@ Next.js 15, React 19, TypeScript, Three.js, React Three Fiber and Drei.
 
 This is a learning aid, not a clinical atlas, diagnostic tool or patient-specific simulator.
 
-- Heart deformation and cardiac-cycle timing are illustrative, not validated myocardial biomechanics. Valve states are phase-based teaching labels; valve leaflets are static meshes. The ECG is synthetic, not a measured tracing. Blood-flow fluid dynamics, pressure and electrophysiology are not solved.
+- Heart deformation, valve-leaflet flex and cardiac-cycle timing are illustrative, not validated myocardial biomechanics or hinge mechanics. Animated blood particles follow schematic paths between anatomical mesh bounds; they are not lumen-traced and do not solve fluid dynamics, pressure, velocity, turbulence or regurgitation. The ECG is synthetic, not a measured tracing, and electrophysiology is not solved.
 - Lung expansion is a subtle illustrative animation, not a pressure-driven or fluid-dynamics simulation. The alveolar inset is not to scale. Ventilation values are calculations from user-selected inputs, not measured pulmonary function.
 - Kidney cross-section and nephron models are illustrative, not-to-scale integrated meshes. The renal calculator does not simulate segment-specific transport, hormonal feedback or individual nephron physiology.
 - Skin cross-section is an integrated mesh; epidermis, dermis, hypodermis and appendages are explained but not individually selectable. Sweat and vasodilation responses are illustrative and not validated predictions.
