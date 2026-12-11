@@ -40,9 +40,17 @@ export default function PhysiologyLab() {
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", closeOnEscape); };
   }, [expanded]);
   const organ = organs.heart;
+  const visibleIds = useMemo(
+    () => structureView === "external" ? Array.from(externalStructureIds)
+      : structureView === "internal" ? Array.from(internalStructureIds)
+      : organ.structures.map(s => s.id),
+    [structureView, organ.structures]
+  );
   const structures = useMemo(
-    () => organ.structures.filter(s => s.name.toLowerCase().includes(query.toLowerCase())),
-    [query]
+    () => organ.structures.filter(s =>
+      visibleIds.includes(s.id) && s.name.toLowerCase().includes(query.toLowerCase())
+    ),
+    [organ.structures, query, visibleIds]
   );
   const detail = organ.structures.find(s => s.id === selected) ?? organ.structures[0];
   const cardiacOutput = (heartRate * strokeVolume / 1000).toFixed(2);
