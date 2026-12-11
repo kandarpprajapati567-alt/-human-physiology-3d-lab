@@ -127,10 +127,12 @@ export default function OrganViewer(props: Props) {
       camera={{ position: [0, 0, 5.1], fov: 38, near: 0.1, far: 100 }}
     >
       <color attach="background" args={["#102126"]} />
-      <ambientLight intensity={0.85} />
-      <hemisphereLight args={["#fff7ee", "#786c68", 1.15]} />
-      <directionalLight position={[-4, 6, 6]} intensity={2.2} color="#fff0df" />
-      <directionalLight position={[5, 1, -4]} intensity={1.15} color="#dcecff" />
+      <ambientLight intensity={0.42} />
+      <hemisphereLight args={["#fff1e7", "#302a35", 1.45]} />
+      <directionalLight position={[-4, 6, 6]} intensity={3.1} color="#fff0df" castShadow />
+      <directionalLight position={[5, 1, -4]} intensity={1.8} color="#c9e4ff" />
+      <pointLight position={[0, -3, 3]} intensity={0.8} color="#e89b83" />
+      <pointLight position={[0, 4, -3]} intensity={1.25} color="#7fd8c0" />
       <HeartMesh
         selected={props.selected}
         onSelect={props.onSelect}
