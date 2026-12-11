@@ -118,3 +118,8 @@
 .arterial-dot{background:#d16d60}
 @media(prefers-reduced-motion:reduce){.blood-flow-pulse{animation:none}}
 @media(max-width:600px){.blood-flow-visual{padding:12px 8px 10px}.blood-flow-stops{font-size:7px;letter-spacing:0}.blood-flow-legend{font-size:8px;gap:10px}}
+
+/* Native tissue palette remains untouched; these keys identify the blood overlay only. */
+.blood-key{display:inline-flex;align-items:center;gap:5px}
+.blood-key-blue,.blood-key-red{display:inline-block;width:7px;height:7px;border-radius:50%;background:#5796c2;margin-left:4px}
+.blood-key-red{background:#c75d5b}
