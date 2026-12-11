@@ -149,7 +149,7 @@ export default function PhysiologyLab() {
     </div>
       <div className="valve-grid"><div><span className="detail-label">TRICUSPID + MITRAL (AV)</span><b>{valveStatus.av}</b></div><div><span className="detail-label">PULMONARY + AORTIC</span><b>{valveStatus.semilunar}</b></div></div>
       <p className="simulation-disclaimer">Teaching cycle timing is simplified: ventricular systole ≈37.5%, diastole ≈50% and atrial systole ≈12.5% of one cycle. Actual phase durations vary with heart rate and physiology.</p>
-      <p className="simulation-disclaimer">Valve states are phase-based teaching explanations; individual valve leaflets are not present or animated in the 3D asset.</p>
+      <p className="simulation-disclaimer">Valve states are phase-based teaching explanations; individual valve leaflets and cusps are included as static 3D anatomy but are not mechanically animated.</p>
       <p className="simulation-disclaimer">Simplified educational model. Cardiac output is calculated from selected inputs; it is not measured. The animated blood-flow graphic is a schematic teaching aid, not fluid moving inside the 3D heart mesh.</p>
     </section>}
     {studyTab === "ecg" && <section className="ecg-panel">
