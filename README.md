@@ -7,7 +7,7 @@ An interactive physiology learning environment. The heart module now uses a real
 - Heart: 11 selectable anatomical mesh groups (atria, ventricular wall/cavity surfaces, great vessels and coronary arteries).
 - Touch/mouse orbit and zoom.
 - Select a structure to read its function and the limits of its representation.
-- Simplified cardiac-cycle teaching animation with adjustable heart rate.
+- Phase-aligned educational cardiac-cycle animation with atrial and ventricular contraction timing and adjustable heart rate.\n- Phase-based valve-state teaching, blood-flow route and cardiac conduction pathway explanation.\n- ECG teaching trace with P/QRS/T labels paced by the same cycle progress.
 - Cardiac output calculator: heart rate × stroke volume.
 - Other organ tabs remain visible but disabled until their own anatomical assets and simulations are ready. No placeholder primitive organs are presented as real anatomy.
 
@@ -34,6 +34,6 @@ Changes include selection grouping, axis conversion, recentering, scaling, trian
 
 ## Simulation limitations
 
-The cardiac-cycle display is an educational visualization, not a validated biomechanical model. Ventricular wall deformation is deliberately subtle and illustrative. Cardiac output is calculated from the user-selected heart rate and stroke volume; neither value is measured from a person. This release does not solve blood-flow fluid dynamics, intracardiac pressure, valve motion, ECG/electrophysiology or clinical predictions.
+The cardiac-cycle display is an educational visualization, not a validated biomechanical model. Atrial and ventricular wall deformation is illustrative, not measured myocardium mechanics. Cardiac output is calculated from the user-selected heart rate and stroke volume; neither value is measured from a person. Valve states are phase-based teaching labels only: valve leaflets are not present or animated in the 3D asset. The ECG is a synthetic teaching waveform, not a measured tracing or electrophysiology simulation. The application does not solve blood-flow fluid dynamics, intracardiac pressure, or clinical predictions.\n\nThe current GLB contains 11 selectable mesh groups. It does not contain separately selectable mitral, tricuspid, aortic or pulmonary valves, interatrial/interventricular septa, chordae tendineae, papillary muscles, pulmonary veins, inferior vena cava or the cardiac conduction system. These structures must not be inferred from the existing mesh.
 
 The lungs, kidney and skin modules will be enabled only after suitable anatomical meshes and organ-specific simulations are integrated and checked.
