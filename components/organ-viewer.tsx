@@ -74,13 +74,13 @@ function HeartMesh({ selected, onSelect, playing, heartRate, onPhaseChange }: Om
       currentMaterials.forEach((current) => {
         const material = current as THREE.MeshStandardMaterial;
         material.color.set(baseColor);
-        material.roughness = 0.62;
-        material.metalness = 0.02;
+        material.roughness = 0.4;
+        material.metalness = 0.035;
         material.emissive.set(id === selected ? baseColor : "#000000");
         material.emissiveIntensity = id === selected ? 0.22 : 0;
-        material.transparent = id !== selected && selected !== "";
-        material.opacity = id !== selected && selected !== "" ? 0.42 : 1;
-        material.depthWrite = id === selected || selected === "";
+        material.transparent = false;
+        material.opacity = 1;
+        material.depthWrite = true;
       });
     });
   }, [model, selected]);
