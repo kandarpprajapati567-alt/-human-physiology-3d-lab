@@ -33,18 +33,36 @@ const palette: Record<string, string> = {
   "right-coronary": "#d4a777",
 };
 
+type Deformer = {
+  mesh: THREE.Mesh;
+  position: THREE.BufferAttribute;
+  original: Float32Array;
+  center: THREE.Vector3;
+  kind: "ventricle" | "atrium";
+};
+
+function smoothPulse(phase: number, start: number, peak: number, end: number) {
+  if (phase <= start || phase >= end) return 0;
+  if (phase < peak) {
+    const t = (phase - start) / (peak - start);
+    return t * t * (3 - 2 * t);
+  }
+  const t = (phase - peak) / (end - peak);
+  return 1 - t * t * (3 - 2 * t);
+}
+
 function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, onPhaseChange }: Omit<Props, "organ" | "autoRotate" | "resetViewKey">) {
   const { scene } = useGLTF("/models/heart.glb");
   const model = useMemo(() => {
     const clone = scene.clone(true);
     clone.traverse((object) => {
-      if (object instanceof THREE.Mesh) {
-        object.castShadow = true;
-        object.receiveShadow = true;
-        object.material = Array.isArray(object.material)
-          ? object.material.map((material) => material.clone())
-          : object.material.clone();
-      }
+      if (!(object instanceof THREE.Mesh)) return;
+      object.castShadow = true;
+      object.receiveShadow = true;
+      object.geometry = object.geometry.clone();
+      object.material = Array.isArray(object.material)
+        ? object.material.map((material) => material.clone())
+        : object.material.clone();
     });
     return clone;
   }, [scene]);
@@ -57,17 +75,30 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, on
     return { scale, position: center.multiplyScalar(-scale) };
   }, [model]);
 
-  const ventricularMeshes = useMemo(() => {
-    const found: { mesh: THREE.Mesh; base: THREE.Vector3 }[] = [];
+  const deformers = useMemo(() => {
+    const found: Deformer[] = [];
     model.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
       const id = object.userData.structureId || object.name;
-      if (id === "ventricular-wall") found.push({ mesh: object, base: object.scale.clone() });
+      const kind = id === "ventricular-wall" ? "ventricle"
+        : id === "right-atrium" || id === "left-atrium" ? "atrium" : null;
+      if (!kind) return;
+      const geometry = object.geometry as THREE.BufferGeometry;
+      const position = geometry.getAttribute("position") as THREE.BufferAttribute;
+      geometry.computeBoundingBox();
+      const center = geometry.boundingBox?.getCenter(new THREE.Vector3()) ?? new THREE.Vector3();
+      found.push({
+        mesh: object,
+        position,
+        original: Float32Array.from(position.array as ArrayLike<number>),
+        center,
+        kind,
+      });
     });
     return found;
   }, [model]);
 
-  const phaseRef = useRef(0);
+  const phaseRef = useRef(0.12);
   const lastUiUpdate = useRef(0);
 
   useEffect(() => {
@@ -75,8 +106,8 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, on
       if (!(object instanceof THREE.Mesh)) return;
       const id = object.userData.structureId || object.name;
       const baseColor = palette[id];
-      if (!baseColor) return;
       object.visible = !isolateSelected || id === selected;
+      if (!baseColor) return;
       const currentMaterials = Array.isArray(object.material) ? object.material : [object.material];
       currentMaterials.forEach((current) => {
         const material = current as THREE.MeshStandardMaterial;
@@ -84,7 +115,7 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, on
         material.roughness = 0.48;
         material.metalness = 0.015;
         material.emissive.set(id === selected ? baseColor : "#000000");
-        material.emissiveIntensity = id === selected ? 0.16 : 0;
+        material.emissiveIntensity = id === selected ? 0.13 : 0;
         material.transparent = false;
         material.opacity = 1;
         material.depthWrite = true;
@@ -96,16 +127,28 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, on
   useFrame((state, delta) => {
     if (playing) phaseRef.current = (phaseRef.current + delta * heartRate / 60) % 1;
     const phase = phaseRef.current;
-    const systole = phase < 0.35;
-    const contraction = playing && systole ? Math.sin((phase / 0.35) * Math.PI) : 0;
+    const ventricularContraction = smoothPulse(phase, 0.08, 0.23, 0.43);
+    const atrialContraction = smoothPulse(phase, 0.88, 0.95, 1.0);
 
-    for (const { mesh, base } of ventricularMeshes) {
-      const squeeze = 1 - contraction * 0.018;
-      mesh.scale.set(base.x * squeeze, base.y * (1 - contraction * 0.012), base.z * squeeze);
+    for (const deformer of deformers) {
+      const amount = deformer.kind === "ventricle" ? ventricularContraction : atrialContraction;
+      const radial = 1 - amount * (deformer.kind === "ventricle" ? 0.075 : 0.035);
+      const longitudinal = 1 - amount * (deformer.kind === "ventricle" ? 0.035 : 0.018);
+      const source = deformer.original;
+      const target = deformer.position.array as Float32Array;
+      for (let i = 0; i < source.length; i += 3) {
+        target[i] = deformer.center.x + (source[i] - deformer.center.x) * radial;
+        target[i + 1] = deformer.center.y + (source[i + 1] - deformer.center.y) * longitudinal;
+        target[i + 2] = deformer.center.z + (source[i + 2] - deformer.center.z) * radial;
+      }
+      deformer.position.needsUpdate = true;
+      deformer.mesh.geometry.computeVertexNormals();
+      deformer.mesh.geometry.computeBoundingSphere();
     }
 
     if (state.clock.elapsedTime - lastUiUpdate.current > 0.12) {
       lastUiUpdate.current = state.clock.elapsedTime;
+      const systole = phase >= 0.08 && phase < 0.43;
       onPhaseChange(Math.round(phase * 100), systole ? "Ventricular systole" : "Diastole");
     }
   });
@@ -149,6 +192,8 @@ function CameraRig({ autoRotate, resetViewKey }: { autoRotate: boolean; resetVie
       autoRotateSpeed={0.8}
       rotateSpeed={0.72}
       zoomSpeed={0.8}
+      enableZoom
+      enableRotate
     />
   );
 }
