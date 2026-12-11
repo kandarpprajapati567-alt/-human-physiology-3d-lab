@@ -9,7 +9,7 @@ An interactive physiology learning environment. The heart module now uses a real
 - Touch/mouse orbit and zoom.
 - Select a structure to read its function and the limits of its representation.
 - Three-phase cardiac-cycle animation: ventricular systole, passive diastolic filling and atrial systole, with adjustable heart rate. Myocardial and cavity meshes receive radial squeeze, longitudinal shortening and subtle torsion; atria and papillary muscles respond in their respective phases.
-- Chamber blood pools visibly fill/empty, and phase-gated red/blue particle streams travel between the available chamber and vessel mesh bounds. Valve leaflets/cusps receive a small phase-linked flex.
+- Chamber blood pools visibly fill/empty, and phase-gated dark-red/bright-red particle streams travel between the available chamber and vessel mesh bounds. Valve leaflets/cusps receive a small phase-linked flex.
 - Deformation and valve flex are illustrative visual effects, not validated biomechanical or pressure-driven tissue mechanics.
 - Phase-based AV/semilunar valve-state teaching, blood-flow route and cardiac conduction pathway explanation.
 - ECG teaching trace with P/QRS/T labels paced by the same cycle progress.
