@@ -100,3 +100,21 @@
 .conduction-strip p i{font-style:normal;color:var(--mint)}
 .conduction-strip small{font-size:9px;line-height:1.5;color:#78928a}
 @media(max-width:600px){.valve-grid{gap:7px}.valve-grid>div{padding:10px}.valve-grid b{font-size:11px}.conduction-strip{padding:11px}.conduction-strip p{gap:5px;font-size:9px}}
+
+/* Blood circulation teaching schematic (not a CFD overlay on the anatomical mesh). */
+.blood-flow-visual{margin-top:14px;padding:16px 13px 12px;border:1px solid #294047;border-radius:9px;background:#0a191e;overflow:hidden}
+.blood-flow-track{height:5px;position:relative;border-radius:10px;margin:8px 3% 0;overflow:hidden}
+.blood-flow-track.venous{background:linear-gradient(90deg,#315d83,#477e9d)}
+.blood-flow-track.arterial{background:linear-gradient(90deg,#8b4a48,#c36b5c);margin-top:12px}
+.blood-flow-pulse{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(230,247,255,.95) 19px 25px,transparent 26px 42px);background-size:42px 100%;animation:blood-flow-move 1.15s linear infinite}
+.arterial .blood-flow-pulse{animation-duration:1.35s}
+@keyframes blood-flow-move{from{background-position:0 0}to{background-position:42px 0}}
+.blood-flow-stops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:11px;text-align:center;color:#a8bfba;font:8px 'DM Mono';letter-spacing:.35px}
+.blood-flow-stops span{padding:7px 2px;border:1px solid #294047;border-radius:5px;background:#10242a}
+.blood-flow-stops .lungs-stop{color:#f0c68d;border-color:#69533b}
+.blood-flow-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;color:#8fa9a0;font:9px 'DM Mono'}
+.blood-flow-legend span{display:flex;align-items:center;gap:6px}
+.venous-dot,.arterial-dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:#5b91b7}
+.arterial-dot{background:#d16d60}
+@media(prefers-reduced-motion:reduce){.blood-flow-pulse{animation:none}}
+@media(max-width:600px){.blood-flow-visual{padding:12px 8px 10px}.blood-flow-stops{font-size:7px;letter-spacing:0}.blood-flow-legend{font-size:8px;gap:10px}}
