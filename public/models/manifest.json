@@ -258,5 +258,215 @@
         "FJ2944"
       ]
     }
-  ]
+  ],
+  "organModels": {
+    "lungs": {
+      "file": "lungs.glb",
+      "bytes": 3441012,
+      "sha256": "4907af0013ebb2eb1ec62e2d76e2fdafff813063617cf46d53a0bf22e3a75594",
+      "license": "CC-BY-4.0 + CC0-1.0",
+      "bodyParts3D": {
+        "dataset": "BodyParts3D 4.0",
+        "license": "CC-BY-4.0",
+        "sourceArchive": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html"
+      },
+      "cc0Inserts": [
+        {
+          "id": "alveoli-inset",
+          "source": "Mint",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://mint.gg/free-3d-models/lung-alveoli-model",
+          "notToScale": true
+        }
+      ],
+      "structures": [
+        {
+          "id": "right-pulmonary-artery",
+          "fma": "FMA50872",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "left-pulmonary-artery",
+          "fma": "FMA50873",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "right-superior-pulmonary-vein",
+          "fma": "FMA49914",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "right-inferior-pulmonary-vein",
+          "fma": "FMA49911",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "left-superior-pulmonary-vein",
+          "fma": "FMA49916",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "left-inferior-pulmonary-vein",
+          "fma": "FMA49913",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "trachea",
+          "fma": "FMA7394",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "right-main-bronchus",
+          "fma": "FMA7395",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "left-main-bronchus",
+          "fma": "FMA7396",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "right-upper-lobe",
+          "fma": "FMA7333",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "right-middle-lobe",
+          "fma": "FMA7383",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "right-lower-lobe",
+          "fma": "FMA7337",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "left-upper-lobe",
+          "fma": "FMA7370",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "left-lower-lobe",
+          "fma": "FMA7371",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "alveoli-inset",
+          "source": "Mint CC0-1.0",
+          "notToScale": true
+        }
+      ]
+    },
+    "kidney": {
+      "file": "kidney.glb",
+      "bytes": 1353936,
+      "sha256": "1a5fef35d7b5891a301bc5211d881fab690324e017d1ae937e4038b4fb5c39d4",
+      "license": "CC-BY-4.0 + CC0-1.0",
+      "bodyParts3D": {
+        "dataset": "BodyParts3D 4.0",
+        "license": "CC-BY-4.0",
+        "sourceArchive": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html"
+      },
+      "cc0Inserts": [
+        {
+          "id": "kidney-cross-section",
+          "source": "Mint",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://mint.gg/free-3d-models/kidney-cross-section-model",
+          "notToScale": true
+        },
+        {
+          "id": "nephron-inset",
+          "source": "Mint",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://mint.gg/free-3d-models/nephron-kidney-model",
+          "notToScale": true
+        }
+      ],
+      "structures": [
+        {
+          "id": "right-kidney",
+          "fma": "FMA7204",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "left-kidney",
+          "fma": "FMA7205",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "right-renal-artery",
+          "fma": "FMA14752",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "left-renal-artery",
+          "fma": "FMA14753",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "right-ureter",
+          "fma": "FMA15571",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "left-ureter",
+          "fma": "FMA15572",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "urinary-bladder",
+          "fma": "FMA15900",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "urethra",
+          "fma": "FMA19667",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "kidney-cross-section",
+          "source": "Mint CC0-1.0",
+          "notToScale": true
+        },
+        {
+          "id": "nephron-inset",
+          "source": "Mint CC0-1.0",
+          "notToScale": true
+        }
+      ]
+    },
+    "skin": {
+      "file": "skin.glb",
+      "bytes": 4664336,
+      "sha256": "2d9121ca15bc07b29f64ecd3f4c1660121707b10284fd0ab029fc65e885c7c0c",
+      "license": "CC-BY-4.0 + CC0-1.0",
+      "bodyParts3D": {
+        "dataset": "BodyParts3D 4.0",
+        "license": "CC-BY-4.0",
+        "sourceArchive": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html"
+      },
+      "cc0Inserts": [
+        {
+          "id": "skin-cross-section",
+          "source": "Mint",
+          "license": "CC0-1.0",
+          "sourceUrl": "https://mint.gg/free-3d-models/skin-cross-section-model",
+          "notToScale": true
+        }
+      ],
+      "structures": [
+        {
+          "id": "skin-surface",
+          "fma": "FMA7163",
+          "source": "BodyParts3D 4.0"
+        },
+        {
+          "id": "skin-cross-section",
+          "source": "Mint CC0-1.0",
+          "notToScale": true
+        }
+      ]
+    }
+  }
 }
