@@ -10,7 +10,7 @@ const OrganViewer = dynamic(() => import("@/components/organ-viewer"), {
   loading: () => <div className="viewer-loading"><div className="loader" />Loading the anatomical heart mesh…</div>
 });
 
-type PhaseName = "Ventricular systole" | "Diastole";
+type PhaseName = "Atrial systole" | "Ventricular systole" | "Diastole";
 type StructureView = "external" | "internal" | "all";
 type StudyTab = "anatomy" | "function" | "ecg";
 
@@ -23,8 +23,8 @@ export default function PhysiologyLab() {
   const [query, setQuery] = useState("");
   const [heartRate, setHeartRate] = useState(72);
   const [strokeVolume, setStrokeVolume] = useState(70);
-  const [phase, setPhase] = useState<PhaseName>("Diastole");
-  const [phaseProgress, setPhaseProgress] = useState(0);
+  const [phase, setPhase] = useState<PhaseName>("Ventricular systole");
+  const [phaseProgress, setPhaseProgress] = useState(12);
   const [autoRotate, setAutoRotate] = useState(false);
   const [isolateSelected, setIsolateSelected] = useState(false);
   const [resetViewKey, setResetViewKey] = useState(0);
@@ -62,7 +62,9 @@ export default function PhysiologyLab() {
   const isVentricularSystole = phase === "Ventricular systole";
   const valveStatus = isVentricularSystole
     ? { av: "Closed", semilunar: "Open", flow: "Ventricular ejection" }
-    : { av: "Open", semilunar: "Closed", flow: "Ventricular filling" };
+    : phase === "Atrial systole"
+      ? { av: "Open", semilunar: "Closed", flow: "Atrial contraction · final ventricular filling" }
+      : { av: "Open", semilunar: "Closed", flow: "Passive ventricular filling" };
   const ecgPath = useMemo(() => {
     const gaussian = (x: number, mean: number, width: number) => Math.exp(-Math.pow((x - mean) / width, 2) / 2);
     return Array.from({ length: 481 }, (_, i) => {
@@ -130,7 +132,7 @@ export default function PhysiologyLab() {
       <button className={studyTab === "ecg" ? "active" : ""} onClick={() => setStudyTab("ecg")}>ECG</button>
     </nav>
     {studyTab === "function" && <section className="simulation-panel">
-      <div className="simulation-heading"><div><span className="eyebrow"><HeartPulse size={13}/> HEART FUNCTION</span><h3>Watch the cardiac cycle</h3><p>Adjust the heart rate and stroke volume to explore the basic pumping cycle.</p></div><span className={playing ? "simulation-state running" : "simulation-state"}><span className="live-dot"/>{playing ? "BEATING" : "PAUSED"}</span></div>
+      <div className="simulation-heading"><div><span className="eyebrow"><HeartPulse size={13}/> HEART FUNCTION</span><h3>Watch the three-phase cardiac cycle</h3><p>Adjust the heart rate and stroke volume to explore the basic pumping cycle.</p></div><span className={playing ? "simulation-state running" : "simulation-state"}><span className="live-dot"/>{playing ? "BEATING" : "PAUSED"}</span></div>
       <div className="simulation-grid">
         <div className="control-group"><label htmlFor="heart-rate">Heart rate <b>{heartRate} bpm</b></label><input id="heart-rate" type="range" min="40" max="180" step="1" value={heartRate} onChange={e => setHeartRate(Number(e.target.value))}/><div className="range-ends"><span>40</span><span>180 bpm</span></div></div>
         <div className="control-group"><label htmlFor="stroke-volume">Stroke volume <b>{strokeVolume} mL</b></label><input id="stroke-volume" type="range" min="30" max="120" step="1" value={strokeVolume} onChange={e => setStrokeVolume(Number(e.target.value))}/><div className="range-ends"><span>30</span><span>120 mL</span></div></div>
@@ -139,7 +141,8 @@ export default function PhysiologyLab() {
       <div className="phase-row"><div><span className="detail-label">CURRENT PHASE</span><b>{playing ? phase : "Paused"}</b></div><div className="phase-track"><span style={{width: phaseProgress + "%"}}/></div><span className="phase-percent">{phaseProgress}%</span></div>
       <div className="flow-sequence"><span className="detail-label">BLOOD FLOW · {valveStatus.flow.toUpperCase()}</span><p>Body → Right atrium → Right ventricle → Lungs → Left atrium → Left ventricle → Body</p></div>
       <div className="valve-grid"><div><span className="detail-label">TRICUSPID + MITRAL (AV)</span><b>{valveStatus.av}</b></div><div><span className="detail-label">PULMONARY + AORTIC</span><b>{valveStatus.semilunar}</b></div></div>
-      <p className="simulation-disclaimer">Valve states are a phase-based teaching explanation; individual valve leaflets are not present or animated in the 3D asset.</p>
+      <p className="simulation-disclaimer">Teaching cycle timing is simplified: ventricular systole ≈37.5%, diastole ≈50% and atrial systole ≈12.5% of one cycle. Actual phase durations vary with heart rate and physiology.</p>
+      <p className="simulation-disclaimer">Valve states are phase-based teaching explanations; individual valve leaflets are not present or animated in the 3D asset.</p>
       <p className="simulation-disclaimer">Simplified educational model. Cardiac output is calculated from selected inputs; it is not measured. Valve movement and blood-fluid dynamics are not simulated.</p>
     </section>}
     {studyTab === "ecg" && <section className="ecg-panel">
