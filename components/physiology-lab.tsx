@@ -26,7 +26,15 @@ export default function PhysiologyLab() {
     [query]
   );
   const detail = organ.structures.find(s => s.id === selected) ?? organ.structures[0];
-  const cardiacOutput = (heartRate * strokeVolume / 1000).toFixed(2);\n  const ecgPath = useMemo(() => {\n    const gaussian = (x: number, mean: number, width: number) => Math.exp(-Math.pow((x - mean) / width, 2) / 2);\n    return Array.from({ length: 481 }, (_, i) => {\n      const x = i / 480;\n      const y = 72 - 13 * gaussian(x, 0.18, 0.035) + 7 * gaussian(x, 0.385, 0.012) - 48 * gaussian(x, 0.405, 0.009) + 13 * gaussian(x, 0.428, 0.012) - 19 * gaussian(x, 0.69, 0.075);\n      return `${i === 0 ? "M" : "L"}${(x * 600).toFixed(1)},${y.toFixed(1)}`;\n    }).join(" ");\n  }, []);
+  const cardiacOutput = (heartRate * strokeVolume / 1000).toFixed(2);
+  const ecgPath = useMemo(() => {
+    const gaussian = (x: number, mean: number, width: number) => Math.exp(-Math.pow((x - mean) / width, 2) / 2);
+    return Array.from({ length: 481 }, (_, i) => {
+      const x = i / 480;
+      const y = 72 - 13 * gaussian(x, 0.18, 0.035) + 7 * gaussian(x, 0.385, 0.012) - 48 * gaussian(x, 0.405, 0.009) + 13 * gaussian(x, 0.428, 0.012) - 19 * gaussian(x, 0.69, 0.075);
+      return `${i === 0 ? "M" : "L"}${(x * 600).toFixed(1)},${y.toFixed(1)}`;
+    }).join(" ");
+  }, []);
 
   return <main className="app-shell">
     <header className="topbar">
@@ -87,6 +95,24 @@ export default function PhysiologyLab() {
       <p className="simulation-disclaimer">Default values are illustrative teaching inputs. Cardiac output is calculated from the two selected inputs; it is not measured from a person. Valve motion, pressure curves, electrical conduction and fluid dynamics are not simulated in this version.</p>
     </section>
 
-    <section className="ecg-panel">\n      <div className="ecg-heading">\n        <div><span className="eyebrow"><Activity size={13}/> ELECTRICAL ACTIVITY</span><h3>Electrocardiogram · Lead II</h3><p>A generated teaching waveform paced by the selected heart rate. It illustrates the P–QRS–T pattern; it is not a patient ECG or diagnostic tracing.</p></div>\n        <div className="ecg-rate"><strong>{heartRate}</strong><span>BPM</span></div>\n      </div>\n      <div className="ecg-chart" role="img" aria-label="Illustrative ECG waveform with P wave, QRS complex and T wave. The marker follows the cardiac-cycle simulator.">\n        <div className="ecg-grid"/>\n        <svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">\n          <path className="ecg-trace" d={ecgPath}/>\n          <path className="ecg-trace-active" d={ecgPath} pathLength="1000" strokeDasharray={phaseProgress * 10 + " 1000"}/>\n          <line className="ecg-cursor" x1={phaseProgress * 6} x2={phaseProgress * 6} y1="8" y2="108"/>\n        </svg>\n        <div className="ecg-labels"><span style={{left:"18%"}}>P</span><span style={{left:"40.5%"}}>QRS</span><span style={{left:"69%"}}>T</span></div>\n      </div>\n      <div className="ecg-legend"><span><i className="ecg-dot"/> P · Atrial depolarisation</span><span>QRS · Ventricular depolarisation</span><span>T · Ventricular repolarisation</span></div>\n      <p className="simulation-disclaimer">Educational waveform only. Real ECG morphology varies with lead placement, physiology and clinical context. This synthetic trace must not be used for diagnosis.</p>\n    </section>\n\n    <footer><span>ANATOMICA <b>•</b> LEARN THE BODY BY EXPLORING IT</span><span>BodyParts3D attribution in model credits · Educational use only</span></footer>
+    <section className="ecg-panel">
+      <div className="ecg-heading">
+        <div><span className="eyebrow"><Activity size={13}/> ELECTRICAL ACTIVITY</span><h3>Electrocardiogram · Lead II</h3><p>A generated teaching waveform paced by the selected heart rate. It illustrates the P–QRS–T pattern; it is not a patient ECG or diagnostic tracing.</p></div>
+        <div className="ecg-rate"><strong>{heartRate}</strong><span>BPM</span></div>
+      </div>
+      <div className="ecg-chart" role="img" aria-label="Illustrative ECG waveform with P wave, QRS complex and T wave. The marker follows the cardiac-cycle simulator.">
+        <div className="ecg-grid"/>
+        <svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+          <path className="ecg-trace" d={ecgPath}/>
+          <path className="ecg-trace-active" d={ecgPath} pathLength="1000" strokeDasharray={phaseProgress * 10 + " 1000"}/>
+          <line className="ecg-cursor" x1={phaseProgress * 6} x2={phaseProgress * 6} y1="8" y2="108"/>
+        </svg>
+        <div className="ecg-labels"><span style={{left:"18%"}}>P</span><span style={{left:"40.5%"}}>QRS</span><span style={{left:"69%"}}>T</span></div>
+      </div>
+      <div className="ecg-legend"><span><i className="ecg-dot"/> P · Atrial depolarisation</span><span>QRS · Ventricular depolarisation</span><span>T · Ventricular repolarisation</span></div>
+      <p className="simulation-disclaimer">Educational waveform only. Real ECG morphology varies with lead placement, physiology and clinical context. This synthetic trace must not be used for diagnosis.</p>
+    </section>
+
+    <footer><span>ANATOMICA <b>•</b> LEARN THE BODY BY EXPLORING IT</span><span>BodyParts3D attribution in model credits · Educational use only</span></footer>
   </main>;
 }
