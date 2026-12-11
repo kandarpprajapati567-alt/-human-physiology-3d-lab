@@ -123,7 +123,7 @@ export default function OrganViewer(props: Props) {
   return (
     <Canvas
       dpr={[1, 1.5]}
-      gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
+      gl={{ antialias: true, alpha: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.12 }}
       camera={{ position: [0, 0, 5.1], fov: 38, near: 0.1, far: 100 }}
     >
       <color attach="background" args={["#102126"]} />
