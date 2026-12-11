@@ -29,3 +29,28 @@
 .viewer-frame canvas{touch-action:none}
 .viewer-frame{isolation:isolate}
 @media(max-width:600px){.viewer-tools{top:43px;gap:2px;padding:4px}.viewer-tool{font-size:8px;padding:7px 6px;gap:4px}.viewer-tool svg{width:13px;height:13px}.viewer-frame{height:410px}}
+
+
+/* Full-screen anatomical viewer */
+.fullscreen-toggle{position:absolute;right:0;top:-7px;display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid #45645d;border-radius:7px;background:rgba(10,25,29,.94);color:#bfe8d8;font-size:10px;cursor:pointer;pointer-events:auto}
+.fullscreen-toggle:hover{background:#203b3c;color:var(--mint)}
+.viewer-frame.expanded{position:fixed;inset:0;z-index:9999;width:100vw;height:100dvh;min-height:100dvh;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 45%,#1b3439 0%,#112329 48%,#081216 100%)}
+.viewer-frame.expanded canvas{width:100%!important;height:100%!important}
+.viewer-frame.expanded .viewer-topline{top:18px;left:22px;right:22px}
+.viewer-frame.expanded .fullscreen-toggle{top:-7px;right:0}
+.viewer-frame.expanded .viewer-tools{top:58px}
+.viewer-frame.expanded .viewer-controls{bottom:24px}
+.structure-view-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:12px;padding:4px;background:#0b191e;border:1px solid #293f44;border-radius:8px}
+.structure-view-tabs button{display:flex;justify-content:center;align-items:center;gap:7px;padding:8px 5px;border:1px solid transparent;border-radius:6px;background:transparent;color:#91a8a1;font-size:10px;cursor:pointer}
+.structure-view-tabs button small{font:9px 'DM Mono';color:#78958a}
+.structure-view-tabs button.active{background:#1b3733;border-color:#477b68;color:#dff8ed}
+.structure-view-tabs button.active small{color:var(--mint)}
+.structure-view-note{margin:8px 1px 5px;color:#829a93;font-size:9px;line-height:1.45}
+@media(max-width:600px){
+ .fullscreen-toggle{top:-6px;padding:6px 7px;font-size:8px}
+ .fullscreen-toggle svg{width:14px;height:14px}
+ .viewer-frame.expanded .viewer-topline{left:12px;right:12px;top:13px}
+ .viewer-frame.expanded .viewer-tools{top:52px}
+ .viewer-frame.expanded .viewer-controls{bottom:14px}
+ .structure-view-tabs button{font-size:9px;gap:4px;padding:8px 3px}
+}
