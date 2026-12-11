@@ -7,8 +7,9 @@ An interactive physiology learning environment. The heart module now uses a real
 - Heart: 11 selectable anatomical mesh groups (atria, ventricular wall/cavity surfaces, great vessels and coronary arteries).
 - Touch/mouse orbit and zoom.
 - Select a structure to read its function and the limits of its representation.
-- Phase-aligned educational cardiac-cycle animation with atrial and ventricular contraction timing and adjustable heart rate.
-- Phase-based valve-state teaching, blood-flow route and cardiac conduction pathway explanation.
+- Three-phase cardiac-cycle animation: ventricular systole, passive diastolic filling and atrial systole, with adjustable heart rate.
+- Illustrative deformation includes the atrial walls, ventricular wall and ventricular cavity surfaces; it is not a validated biomechanical model.
+- Phase-based AV/semilunar valve-state teaching, blood-flow route and cardiac conduction pathway explanation.
 - ECG teaching trace with P/QRS/T labels paced by the same cycle progress.
 - Cardiac output calculator: heart rate × stroke volume.
 - Other organ tabs remain visible but disabled until their own anatomical assets and simulations are ready. No placeholder primitive organs are presented as real anatomy.
@@ -36,7 +37,7 @@ Changes include selection grouping, axis conversion, recentering, scaling, trian
 
 ## Simulation limitations
 
-The cardiac-cycle display is an educational visualization, not a validated biomechanical model. Atrial and ventricular wall deformation is illustrative, not measured myocardium mechanics. Cardiac output is calculated from the user-selected heart rate and stroke volume; neither value is measured from a person. Valve states are phase-based teaching labels only: valve leaflets are not present or animated in the 3D asset. The ECG is a synthetic teaching waveform, not a measured tracing or electrophysiology simulation. The application does not solve blood-flow fluid dynamics, intracardiac pressure, or clinical predictions.
+The cardiac-cycle display is an educational visualization, not a validated biomechanical model. Atrial and ventricular wall/cavity deformation is illustrative, not measured myocardium mechanics. The displayed cycle uses an approximate teaching split (37.5% ventricular systole, 50% diastole and 12.5% atrial systole); real phase durations vary with heart rate and physiology. Cardiac output is calculated from the user-selected heart rate and stroke volume; neither value is measured from a person. Valve states are phase-based teaching labels only: valve leaflets are not present or animated in the 3D asset. The ECG is a synthetic teaching waveform, not a measured tracing or electrophysiology simulation. The application does not solve blood-flow fluid dynamics, intracardiac pressure, or clinical predictions.
 
 The current GLB contains 11 selectable mesh groups. It does not contain separately selectable mitral, tricuspid, aortic or pulmonary valves, interatrial/interventricular septa, chordae tendineae, papillary muscles, pulmonary veins, inferior vena cava or the cardiac conduction system. These structures must not be inferred from the existing mesh.
 
