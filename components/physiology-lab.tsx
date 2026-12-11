@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { Activity, Atom, BookOpen, ChevronRight, CircleHelp, HeartPulse, Play, RotateCcw, Search, Sparkles, Gauge, Waves, ScanEye, Rotate3D, Focus } from "lucide-react";
+import { Activity, Atom, BookOpen, ChevronRight, CircleHelp, HeartPulse, Play, RotateCcw, Search, Sparkles, Gauge, Waves, ScanEye, Rotate3D, Focus, Maximize2, Minimize2, X } from "lucide-react";
 import { organs } from "@/lib/organs";
 
 const OrganViewer = dynamic(() => import("@/components/organ-viewer"), {
@@ -11,6 +11,10 @@ const OrganViewer = dynamic(() => import("@/components/organ-viewer"), {
 });
 
 type PhaseName = "Ventricular systole" | "Diastole";
+type StructureView = "external" | "internal" | "all";
+
+const externalStructureIds = new Set(["ascending-aorta", "aortic-arch", "pulmonary-trunk", "superior-vena-cava", "left-coronary", "right-coronary"]);
+const internalStructureIds = new Set(["right-atrium", "left-atrium", "ventricular-wall", "right-ventricle", "left-ventricle"]);
 
 export default function PhysiologyLab() {
   const [selected, setSelected] = useState("left-ventricle");
@@ -23,6 +27,16 @@ export default function PhysiologyLab() {
   const [autoRotate, setAutoRotate] = useState(false);
   const [isolateSelected, setIsolateSelected] = useState(false);
   const [resetViewKey, setResetViewKey] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const [structureView, setStructureView] = useState<StructureView>("all");
+  useEffect(() => {
+    if (!expanded) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setExpanded(false); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", closeOnEscape); };
+  }, [expanded]);
   const organ = organs.heart;
   const structures = useMemo(
     () => organ.structures.filter(s => s.name.toLowerCase().includes(query.toLowerCase())),
