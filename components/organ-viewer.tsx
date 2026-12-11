@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { OrganKey } from "@/lib/organs";
 
-type PhaseName = "Ventricular systole" | "Diastole";
+type PhaseName = "Atrial systole" | "Ventricular systole" | "Diastole";
 type Props = {
   organ: OrganKey;
   selected: string;
@@ -100,7 +100,7 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
     model.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
       const id = getStructureId(object);
-      const kind = id === "ventricular-wall" ? "ventricle"
+      const kind = id === "ventricular-wall" || id === "right-ventricle" || id === "left-ventricle" ? "ventricle"
         : id === "right-atrium" || id === "left-atrium" ? "atrium" : null;
       if (!kind) return;
       const geometry = object.geometry as THREE.BufferGeometry;
@@ -149,8 +149,8 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
   useFrame((state, delta) => {
     if (playing) phaseRef.current = (phaseRef.current + delta * heartRate / 60) % 1;
     const phase = phaseRef.current;
-    const ventricularContraction = smoothPulse(phase, 0.08, 0.23, 0.43);
-    const atrialContraction = smoothPulse(phase, 0.88, 0.95, 1.0);
+    const ventricularContraction = smoothPulse(phase, 0.015, 0.17, 0.375);
+    const atrialContraction = smoothPulse(phase, 0.86, 0.93, 0.995);
     if (pulseGroup.current) pulseGroup.current.scale.setScalar(1 - ventricularContraction * 0.022);
 
     for (const deformer of deformers) {
@@ -174,8 +174,8 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
 
     if (state.clock.elapsedTime - lastUiUpdate.current > 0.12) {
       lastUiUpdate.current = state.clock.elapsedTime;
-      const systole = phase >= 0.08 && phase < 0.43;
-      onPhaseChange(Math.round(phase * 100), systole ? "Ventricular systole" : "Diastole");
+      const phaseName: PhaseName = phase < 0.375 ? "Ventricular systole" : phase < 0.875 ? "Diastole" : "Atrial systole";
+      onPhaseChange(Math.round(phase * 100), phaseName);
     }
   });
 
