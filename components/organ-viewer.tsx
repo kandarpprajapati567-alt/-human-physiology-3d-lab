@@ -9,7 +9,8 @@ import type { OrganKey } from "@/lib/organs";
 type Props = { organ: OrganKey; selected: string; onSelect: (name: string) => void; playing: boolean };
 const LabelsContext = createContext(true);
 function Part({name,position,scale,color,selected,onSelect,playing,shape="sphere",rotation=[0,0,0]}:{name:string;position:[number,number,number];scale:[number,number,number];color:string;selected:boolean;onSelect:(s:string)=>void;playing:boolean;shape?:"sphere"|"cylinder"|"capsule";rotation?:[number,number,number]}) {
-  const ref=useRef<THREE.Mesh>(null);\n  const showLabels=useContext(LabelsContext);
+  const ref=useRef<THREE.Mesh>(null);
+  const showLabels=useContext(LabelsContext);
   useFrame(({clock})=>{if(ref.current){const pulse=playing?1+Math.sin(clock.elapsedTime*2.8)*0.025:1;ref.current.scale.set(scale[0]*pulse,scale[1]*pulse,scale[2]*pulse);}});
   return <mesh ref={ref} position={position} rotation={rotation} onClick={e=>{e.stopPropagation();onSelect(name);}} castShadow receiveShadow>
     {shape==="cylinder"?<cylinderGeometry args={[scale[0],scale[0],scale[1]*2,24]}/>:<sphereGeometry args={[1,32,24]}/>}
