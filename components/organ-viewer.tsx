@@ -51,6 +51,26 @@ const palette: Record<string, string> = {
   "superior-vena-cava": "#8c9fab",
   "left-coronary": "#dfb58a",
   "right-coronary": "#d4a777",
+  "tricuspid-anterior-leaflet": "#dac2aa",
+  "tricuspid-posterior-leaflet": "#dac2aa",
+  "tricuspid-septal-leaflet": "#dac2aa",
+  "mitral-anterior-leaflet": "#dac2aa",
+  "mitral-posterior-leaflet": "#dac2aa",
+  "pulmonary-left-anterior-cusp": "#dac2aa",
+  "pulmonary-right-anterior-cusp": "#dac2aa",
+  "pulmonary-posterior-cusp": "#dac2aa",
+  "aortic-right-posterior-cusp": "#dac2aa",
+  "aortic-anterior-cusp": "#dac2aa",
+  "aortic-left-posterior-cusp": "#dac2aa",
+  "right-ventricle-anterior-papillary-muscle": "#974944",
+  "right-ventricle-posterior-papillary-muscle": "#974944",
+  "right-ventricle-septal-papillary-muscle": "#974944",
+  "left-ventricle-lateral-papillary-muscle": "#974944",
+  "inferior-vena-cava": "#5b758b",
+  "right-superior-pulmonary-vein": "#9b4e47",
+  "right-inferior-pulmonary-vein": "#9b4e47",
+  "left-superior-pulmonary-vein": "#9b4e47",
+  "left-inferior-pulmonary-vein": "#9b4e47",
 };
 
 type Deformer = {
@@ -58,7 +78,7 @@ type Deformer = {
   position: THREE.BufferAttribute;
   original: Float32Array;
   center: THREE.Vector3;
-  kind: "ventricle" | "atrium";
+  kind: "ventricle" | "atrium" | "papillary";
 };
 
 function smoothPulse(phase: number, start: number, peak: number, end: number) {
@@ -73,19 +93,24 @@ function smoothPulse(phase: number, start: number, peak: number, end: number) {
 
 function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, visibleStructureIds, onPhaseChange }: Omit<Props, "organ" | "autoRotate" | "resetViewKey">) {
   const { scene } = useGLTF("/models/heart.glb");
+  const { scene: componentScene } = useGLTF("/models/heart-components.glb");
   const model = useMemo(() => {
     const clone = scene.clone(true);
-    clone.traverse((object) => {
-      if (!(object instanceof THREE.Mesh)) return;
-      object.castShadow = true;
-      object.receiveShadow = true;
-      object.geometry = object.geometry.clone();
-      object.material = Array.isArray(object.material)
-        ? object.material.map((material) => material.clone())
-        : object.material.clone();
-    });
+    const components = componentScene.clone(true);
+    for (const root of [clone, components]) {
+      root.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        object.castShadow = true;
+        object.receiveShadow = true;
+        object.geometry = object.geometry.clone();
+        object.material = Array.isArray(object.material)
+          ? object.material.map((material) => material.clone())
+          : object.material.clone();
+      });
+    }
+    clone.add(components);
     return clone;
-  }, [scene]);
+  }, [scene, componentScene]);
 
   const bounds = useMemo(() => {
     const box = new THREE.Box3().setFromObject(model);
@@ -101,7 +126,8 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
       if (!(object instanceof THREE.Mesh)) return;
       const id = getStructureId(object);
       const kind = id === "ventricular-wall" || id === "right-ventricle" || id === "left-ventricle" ? "ventricle"
-        : id === "right-atrium" || id === "left-atrium" ? "atrium" : null;
+        : id === "right-atrium" || id === "left-atrium" ? "atrium"
+        : id.includes("papillary-muscle") ? "papillary" : null;
       if (!kind) return;
       const geometry = object.geometry as THREE.BufferGeometry;
       const position = geometry.getAttribute("position") as THREE.BufferAttribute;
@@ -154,8 +180,8 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
     if (pulseGroup.current) pulseGroup.current.scale.setScalar(1 - ventricularContraction * 0.022);
 
     for (const deformer of deformers) {
-      const amount = deformer.kind === "ventricle" ? ventricularContraction : atrialContraction;
-      const radial = 1 - amount * (deformer.kind === "ventricle" ? 0.13 : 0.07);
+      const amount = deformer.kind === "atrium" ? atrialContraction : ventricularContraction;
+      const radial = 1 - amount * (deformer.kind === "ventricle" ? 0.13 : deformer.kind === "papillary" ? 0.025 : 0.07);
       const longitudinal = 1 - amount * (deformer.kind === "ventricle" ? 0.065 : 0.04);
       const source = deformer.original;
       const target = deformer.position.array as unknown as Float32Array;
@@ -257,3 +283,4 @@ export default function OrganViewer(props: Props) {
 }
 
 useGLTF.preload("/models/heart.glb");
+useGLTF.preload("/models/heart-components.glb");
