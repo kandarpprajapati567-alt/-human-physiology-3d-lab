@@ -1,0 +1,71 @@
+{
+  "dataset": "BodyParts3D",
+  "version": "4.0",
+  "license": "CC-BY-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "sourceArchive": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
+  "model": {
+    "file": "heart.glb",
+    "bytes": 2524400,
+    "sha256": "b80a727d022a4ab07ccfcf15caccc228eaccb6d69ec0e72923324946ac35a946",
+    "sourceRepository": "https://github.com/organui/heart-3d",
+    "sourceFile": "public/models/heart.glb"
+  },
+  "structures": [
+    {
+      "id": "right-atrium",
+      "fma": "FMA9457",
+      "sourceName": "wall of right atrium"
+    },
+    {
+      "id": "left-atrium",
+      "fma": "FMA9531",
+      "sourceName": "wall of left atrium"
+    },
+    {
+      "id": "ventricular-wall",
+      "fma": "FMA13884",
+      "sourceName": "wall of ventricle"
+    },
+    {
+      "id": "right-ventricle",
+      "fma": "FMA9291",
+      "sourceName": "cavity of right ventricle"
+    },
+    {
+      "id": "left-ventricle",
+      "fma": "FMA9466",
+      "sourceName": "cavity of left ventricle"
+    },
+    {
+      "id": "ascending-aorta",
+      "fma": "FMA3736",
+      "sourceName": "ascending aorta"
+    },
+    {
+      "id": "aortic-arch",
+      "fma": "FMA3768",
+      "sourceName": "arch of aorta"
+    },
+    {
+      "id": "pulmonary-trunk",
+      "fma": "FMA8612",
+      "sourceName": "pulmonary trunk"
+    },
+    {
+      "id": "superior-vena-cava",
+      "fma": "FMA4720",
+      "sourceName": "superior vena cava"
+    },
+    {
+      "id": "left-coronary",
+      "fma": "FMA50040",
+      "sourceName": "left coronary artery"
+    },
+    {
+      "id": "right-coronary",
+      "fma": "FMA50039",
+      "sourceName": "right coronary artery"
+    }
+  ]
+}
