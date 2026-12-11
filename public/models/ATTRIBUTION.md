@@ -22,3 +22,27 @@ Only proximal venous segments are included to preserve a useful heart-scale view
 The source dataset's licence page is the governing source for the CC BY 4.0 grant. The dataset may contain missing or incorrect anatomical representations; this asset is an educational reference, not a clinical model. DBCLS does not endorse Anatomica.
 
 When redistributing the model or images derived from it, preserve this attribution, link to CC BY 4.0, and describe modifications. The MIT licence of application code does not relicense this model asset.
+
+
+## Respiratory model (lungs.glb)
+
+- BodyParts3D 4.0 lung lobes, trachea, main bronchi, pulmonary arteries and pulmonary veins. Dataset licence: Creative Commons Attribution 4.0 International (CC BY 4.0). Official archive: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html.
+- Alveoli inset: Mint, “Lung Alveoli Model”, CC0 1.0. Source: https://mint.gg/free-3d-models/lung-alveoli-model. The alveolar model is an illustrative inset and is not to scale.
+- The lung asset combines CC BY 4.0 BodyParts3D geometry with a CC0 1.0 alveolar inset. The combined file retains the BodyParts3D attribution requirement.
+
+## Renal model (kidney.glb)
+
+- BodyParts3D 4.0 right and left kidneys, renal arteries, ureters, urinary bladder and urethra. Dataset licence: CC BY 4.0. Official archive: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html.
+- Kidney cross-section inset: Mint, “Kidney Cross Section Model”, CC0 1.0. Source: https://mint.gg/free-3d-models/kidney-cross-section-model.
+- Nephron inset: Mint, “Nephron Kidney Model”, CC0 1.0. Source: https://mint.gg/free-3d-models/nephron-kidney-model.
+- The kidney cross-section and nephron are illustrative, not-to-scale insets. Their layers and tubule segments are not separate selectable meshes in this asset.
+
+## Integumentary model (skin.glb)
+
+- Skin surface: BodyParts3D 4.0, CC BY 4.0. Official archive: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html.
+- Skin cross-section inset: Mint, “Skin Cross Section Model”, CC0 1.0. Source: https://mint.gg/free-3d-models/skin-cross-section-model.
+- The cross-section is an integrated educational mesh. Epidermis, dermis, hypodermis and appendages are explained in the study panel but are not independently selectable mesh groups.
+
+## Educational scope
+
+All models are educational references, not clinical-grade diagnostic assets. Mint cross-section and microstructure models are illustrative insets and are not to scale. BodyParts3D notes that source datasets may contain missing or incorrect representations; preserve the attribution and licence notices when redistributing the assets.
