@@ -11,6 +11,8 @@ export const organs = {
     overview: "A muscular, four-chambered pump that maintains blood circulation through the pulmonary and systemic circuits.",
     role: "Blood circulation",
     location: "Middle mediastinum · thoracic cavity",
+    modelUrl: "/models/heart.glb",
+    modelCredit: "BodyParts3D 4.0 · CC BY 4.0 · 31 selectable mesh groups",
     processTitle: "The cardiac cycle",
     process: "The ventricles contract during systole to eject blood; passive filling and atrial systole complete ventricular filling. The simplified teaching animation below illustrates these phases; it is not a patient-specific or research-grade biomechanical model.",
     structures: [
@@ -47,7 +49,61 @@ export const organs = {
       {"id":"left-inferior-pulmonary-vein","name":"Left inferior pulmonary vein · proximal segments","description":"Proximal segments of the left inferior pulmonary vein.","function":"Returns oxygenated blood from the left lower lung to the left atrium.","note":"Only selected proximal mesh segments are included; distal branches are not shown."}
     ]
   },
-  lungs: { label: "Lungs", subtitle: "Respiratory", title: "The human lungs", icon: Wind, overview: "Respiratory anatomy module in development.", role: "Gas exchange", location: "Thoracic cavity", processTitle: "Ventilation & gas exchange", process: "This module will be enabled after its anatomical mesh and respiratory simulation are verified.", structures: [] },
-  kidney: { label: "Kidney", subtitle: "Urinary", title: "The human kidney", icon: Bean, overview: "Renal anatomy module in development.", role: "Filtration & balance", location: "Posterior abdomen", processTitle: "Urine formation", process: "This module will be enabled after its anatomical mesh and renal simulation are verified.", structures: [] },
-  skin: { label: "Skin", subtitle: "Integumentary", title: "The human skin", icon: ScanFace, overview: "Integumentary anatomy module in development.", role: "Protection & regulation", location: "Body surface", processTitle: "Thermoregulation", process: "This module will be enabled after its anatomical mesh and thermoregulation simulation are verified.", structures: [] }
+  lungs: {
+    label: "Lungs", subtitle: "Respiratory", title: "The human lungs", icon: Wind,
+    overview: "Paired respiratory organs containing branching airways and alveolar surfaces where oxygen and carbon dioxide are exchanged between air and pulmonary capillary blood.",
+    role: "Ventilation & gas exchange", location: "Thoracic cavity · either side of the mediastinum",
+    modelUrl: "/models/lungs.glb", modelCredit: "BodyParts3D 4.0 · CC BY 4.0 + Mint CC0 · 15 mesh groups",
+    processTitle: "Ventilation & gas exchange",
+    process: "Inspiration lowers intrathoracic pressure and draws air into the lungs; expiration returns the respiratory system toward its resting volume. Alveolar gas exchange transfers oxygen into pulmonary capillary blood and carbon dioxide into alveolar air. The breathing animation is illustrative, not a fluid or pressure simulation.",
+    structures: [
+      { id: "right-upper-lobe", name: "Right lung · superior lobe", description: "The superior lobe of the right lung, above the horizontal and oblique fissures.", function: "Contains ventilated alveoli that exchange oxygen and carbon dioxide with pulmonary capillary blood.", note: "BodyParts3D 4.0 anatomical lobe mesh." },
+      { id: "right-middle-lobe", name: "Right lung · middle lobe", description: "The middle lobe of the right lung, between the horizontal and oblique fissures.", function: "Contributes to ventilation and gas exchange in the right lung.", note: "BodyParts3D 4.0 anatomical lobe mesh." },
+      { id: "right-lower-lobe", name: "Right lung · inferior lobe", description: "The inferior lobe of the right lung, below the oblique fissure.", function: "Provides a large region of alveolar surface for pulmonary gas exchange.", note: "BodyParts3D 4.0 anatomical lobe mesh." },
+      { id: "left-upper-lobe", name: "Left lung · superior lobe", description: "The superior lobe of the left lung, including the lingular region.", function: "Contains alveoli for oxygen uptake and carbon dioxide removal.", note: "BodyParts3D 4.0 anatomical lobe mesh." },
+      { id: "left-lower-lobe", name: "Left lung · inferior lobe", description: "The inferior lobe of the left lung, below the oblique fissure.", function: "Contributes to ventilation and gas exchange in the left lung.", note: "BodyParts3D 4.0 anatomical lobe mesh." },
+      { id: "trachea", name: "Trachea", description: "The conducting airway extending from the larynx to the main bronchi.", function: "Conducts air and uses cartilaginous support to help keep the airway patent.", note: "The larynx and upper airway are outside this model." },
+      { id: "right-main-bronchus", name: "Right main bronchus", description: "The main airway entering the right lung from the tracheal bifurcation.", function: "Conducts inspired air toward the right lobar and segmental bronchi.", note: "The model shows the main bronchus, not every distal airway branch." },
+      { id: "left-main-bronchus", name: "Left main bronchus", description: "The main airway entering the left lung from the tracheal bifurcation.", function: "Conducts inspired air toward the left lobar and segmental bronchi.", note: "The model shows the main bronchus, not every distal airway branch." },
+      { id: "right-pulmonary-artery", name: "Right pulmonary artery", description: "The pulmonary arterial pathway supplying the right lung.", function: "Carries deoxygenated blood from the right ventricle toward the right pulmonary capillary bed.", note: "The source mesh includes selected proximal and intrapulmonary segments." },
+      { id: "left-pulmonary-artery", name: "Left pulmonary artery", description: "The pulmonary arterial pathway supplying the left lung.", function: "Carries deoxygenated blood from the right ventricle toward the left pulmonary capillary bed.", note: "The source mesh includes selected proximal and intrapulmonary segments." },
+      { id: "right-superior-pulmonary-vein", name: "Right superior pulmonary vein", description: "The proximal venous pathway draining the right upper lung.", function: "Returns oxygenated blood from the right lung to the left atrium.", note: "Selected proximal segments are shown; distal venous branches are simplified." },
+      { id: "right-inferior-pulmonary-vein", name: "Right inferior pulmonary vein", description: "The proximal venous pathway draining the right lower lung.", function: "Returns oxygenated blood from the right lung to the left atrium.", note: "Selected proximal segments are shown; distal venous branches are simplified." },
+      { id: "left-superior-pulmonary-vein", name: "Left superior pulmonary vein", description: "The proximal venous pathway draining the left upper lung.", function: "Returns oxygenated blood from the left lung to the left atrium.", note: "Selected proximal segments are shown; distal venous branches are simplified." },
+      { id: "left-inferior-pulmonary-vein", name: "Left inferior pulmonary vein", description: "The proximal venous pathway draining the left lower lung.", function: "Returns oxygenated blood from the left lung to the left atrium.", note: "Selected proximal segments are shown; distal venous branches are simplified." },
+      { id: "alveoli-inset", name: "Alveoli · microscopic inset", description: "An illustrative alveolar sac and surrounding capillary network shown as a separate not-to-scale inset.", function: "The thin alveolar-capillary barrier enables diffusion of oxygen into blood and carbon dioxide into alveolar air.", note: "Mint CC0 educational mesh; not to scale and not a histological reconstruction." }
+    ]
+  },
+  kidney: {
+    label: "Kidney", subtitle: "Urinary", title: "The human kidneys", icon: Bean,
+    overview: "Paired retroperitoneal organs that filter plasma, regulate water and electrolyte balance, maintain acid-base homeostasis and contribute to blood-pressure regulation.",
+    role: "Filtration & homeostasis", location: "Posterior abdomen · retroperitoneal space",
+    modelUrl: "/models/kidney.glb", modelCredit: "BodyParts3D 4.0 · CC BY 4.0 + Mint CC0 · 10 mesh groups",
+    processTitle: "Glomerular filtration & urine formation",
+    process: "Plasma is filtered at the glomerulus; the nephron then selectively reabsorbs water and useful solutes and secretes selected substances. The displayed GFR and daily filtrate calculations are teaching estimates, not measured patient values.",
+    structures: [
+      { id: "right-kidney", name: "Right kidney", description: "The right kidney, a bean-shaped retroperitoneal organ.", function: "Filters blood, forms urine and contributes to fluid, electrolyte, acid-base and blood-pressure regulation.", note: "BodyParts3D 4.0 gross anatomical mesh." },
+      { id: "left-kidney", name: "Left kidney", description: "The left kidney, positioned slightly higher than the right kidney in typical anatomy.", function: "Performs filtration and homeostatic functions through its nephrons.", note: "BodyParts3D 4.0 gross anatomical mesh." },
+      { id: "right-renal-artery", name: "Right renal artery", description: "The arterial supply to the right kidney.", function: "Delivers renal blood flow to the right kidney for filtration and tissue perfusion.", note: "Selected arterial branches are grouped into one mesh." },
+      { id: "left-renal-artery", name: "Left renal artery", description: "The arterial supply to the left kidney.", function: "Delivers renal blood flow to the left kidney for filtration and tissue perfusion.", note: "Selected arterial branches are grouped into one mesh." },
+      { id: "right-ureter", name: "Right ureter", description: "The muscular tube carrying urine from the right renal pelvis toward the bladder.", function: "Moves urine to the urinary bladder by coordinated peristaltic contractions.", note: "The proximal ureter is simplified in the source mesh." },
+      { id: "left-ureter", name: "Left ureter", description: "The muscular tube carrying urine from the left renal pelvis toward the bladder.", function: "Moves urine to the urinary bladder by coordinated peristaltic contractions.", note: "The proximal ureter is simplified in the source mesh." },
+      { id: "urinary-bladder", name: "Urinary bladder", description: "A hollow muscular reservoir for urine.", function: "Stores urine until coordinated detrusor contraction and sphincter relaxation permit micturition.", note: "The bladder is included for urinary pathway context." },
+      { id: "urethra", name: "Urethra", description: "The outlet pathway from the urinary bladder.", function: "Conducts urine from the bladder to the exterior during micturition.", note: "The mesh is a simplified anatomical reference." },
+      { id: "kidney-cross-section", name: "Kidney · cross-section inset", description: "A cutaway kidney model showing the cortex, medulla, pyramids, calyces and renal pelvis.", function: "Illustrates how filtrate formed in nephrons drains through collecting ducts toward the renal pelvis and ureter.", note: "Mint CC0 educational mesh; not to scale. Internal layers are not separate selectable meshes." },
+      { id: "nephron-inset", name: "Nephron · microscopic inset", description: "An illustrative nephron model showing the renal corpuscle and tubular pathway.", function: "The nephron filters plasma and modifies filtrate through reabsorption and secretion along the tubule.", note: "Mint CC0 educational mesh; not to scale and not a histological reconstruction." }
+    ]
+  },
+  skin: {
+    label: "Skin", subtitle: "Integumentary", title: "The human skin", icon: ScanFace,
+    overview: "The body's largest organ system, forming a protective barrier and contributing to sensation, immune defense, vitamin D synthesis and thermoregulation.",
+    role: "Barrier & thermoregulation", location: "Body surface",
+    modelUrl: "/models/skin.glb", modelCredit: "BodyParts3D 4.0 · CC BY 4.0 + Mint CC0 · 2 mesh groups",
+    processTitle: "Thermoregulation & barrier function",
+    process: "Cutaneous blood flow and sweat secretion help regulate heat exchange with the environment. The temperature control below is an illustrative teaching model, not a patient-specific physiological prediction.",
+    structures: [
+      { id: "skin-surface", name: "Skin surface", description: "The external skin envelope covering the body.", function: "Provides a physical and chemical barrier against water loss, pathogens, ultraviolet exposure and mechanical injury.", note: "BodyParts3D 4.0 skin-surface mesh; regional microanatomy is not separately segmented." },
+      { id: "skin-cross-section", name: "Skin · cross-section", description: "A cutaway educational model illustrating epidermis, dermis, hypodermis and skin appendages.", function: "The epidermis provides the outer barrier; the dermis contains vessels, nerves and appendages; the hypodermis cushions and insulates.", note: "Mint CC0 integrated mesh. Layers, follicles and glands are explained here but are not independently selectable meshes; not to scale." }
+    ]
+  }
 } as const;
