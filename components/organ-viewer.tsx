@@ -34,7 +34,9 @@ const structureAliases: Record<string, string> = {
 function getStructureId(object: THREE.Object3D) {
   const raw = String(object.userData.structureId || object.name || "").toLowerCase();
   const normalized = raw.replace(/[\s_-]+/g, "-");
-  return structureAliases[normalized] || normalized;
+  const fma = raw.match(/fma[\s_-]?(\d+)/i);
+  const fmaId = fma ? `fma${fma[1]}` : "";
+  return structureAliases[normalized] || structureAliases[fmaId] || structureAliases[normalized.replace(/-/g, "")] || normalized;
 }
 
 const palette: Record<string, string> = {
