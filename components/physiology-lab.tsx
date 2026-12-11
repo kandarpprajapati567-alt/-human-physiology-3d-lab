@@ -15,7 +15,7 @@ type StructureView = "external" | "internal" | "all";
 type StudyTab = "anatomy" | "function" | "ecg";
 
 const externalStructureIds = new Set(["right-atrium", "left-atrium", "ventricular-wall", "ascending-aorta", "aortic-arch", "pulmonary-trunk", "superior-vena-cava", "left-coronary", "right-coronary", "inferior-vena-cava", "right-superior-pulmonary-vein", "right-inferior-pulmonary-vein", "left-superior-pulmonary-vein", "left-inferior-pulmonary-vein"]);
-const internalStructureIds = new Set(["right-atrium", "left-atrium", "ventricular-wall", "right-ventricle", "left-ventricle", "tricuspid-anterior-leaflet", "tricuspid-posterior-leaflet", "tricuspid-septal-leaflet", "mitral-anterior-leaflet", "mitral-posterior-leaflet", "pulmonary-left-anterior-cusp", "pulmonary-right-anterior-cusp", "pulmonary-posterior-cusp", "aortic-right-posterior-cusp", "aortic-anterior-cusp", "aortic-left-posterior-cusp", "right-ventricle-anterior-papillary-muscle", "right-ventricle-posterior-papillary-muscle", "right-ventricle-septal-papillary-muscle", "left-ventricle-lateral-papillary-muscle"]);
+const internalStructureIds = new Set(["right-ventricle", "left-ventricle", "tricuspid-anterior-leaflet", "tricuspid-posterior-leaflet", "tricuspid-septal-leaflet", "mitral-anterior-leaflet", "mitral-posterior-leaflet", "pulmonary-left-anterior-cusp", "pulmonary-right-anterior-cusp", "pulmonary-posterior-cusp", "aortic-right-posterior-cusp", "aortic-anterior-cusp", "aortic-left-posterior-cusp", "right-ventricle-anterior-papillary-muscle", "right-ventricle-posterior-papillary-muscle", "right-ventricle-septal-papillary-muscle", "left-ventricle-lateral-papillary-muscle"]);
 
 export default function PhysiologyLab() {
   const [selected, setSelected] = useState("left-ventricle");
@@ -139,11 +139,18 @@ export default function PhysiologyLab() {
         <div className="output-card"><span className="card-kicker"><Gauge size={13}/> CARDIAC OUTPUT</span><strong>{cardiacOutput}<small> L/min</small></strong><span className="output-formula">HR × SV ÷ 1000</span></div>
       </div>
       <div className="phase-row"><div><span className="detail-label">CURRENT PHASE</span><b>{playing ? phase : "Paused"}</b></div><div className="phase-track"><span style={{width: phaseProgress + "%"}}/></div><span className="phase-percent">{phaseProgress}%</span></div>
-      <div className="flow-sequence"><span className="detail-label">BLOOD FLOW · {valveStatus.flow.toUpperCase()}</span><p>Body → Right atrium → Right ventricle → Lungs → Left atrium → Left ventricle → Body</p></div>
+      <div className="flow-sequence"><span className="detail-label">BLOOD FLOW · {valveStatus.flow.toUpperCase()}</span><p>Body tissues <i>→</i> SVC / IVC <i>→</i> Right atrium <i>→</i> Tricuspid valve <i>→</i> Right ventricle <i>→</i> Pulmonary valve <i>→</i> Pulmonary arteries <i>→</i> Lungs <i>→</i> Pulmonary veins <i>→</i> Left atrium <i>→</i> Mitral valve <i>→</i> Left ventricle <i>→</i> Aortic valve <i>→</i> Aorta <i>→</i> Body tissues</p>
+      <div className="blood-flow-visual" role="img" aria-label="Animated schematic of deoxygenated blood travelling from the body through the right heart to the lungs, then oxygenated blood returning through the left heart to the body">
+        <div className="blood-flow-track venous"><span className="blood-flow-pulse"/></div>
+        <div className="blood-flow-track arterial"><span className="blood-flow-pulse"/></div>
+        <div className="blood-flow-stops"><span>BODY</span><span>RIGHT HEART</span><span className="lungs-stop">LUNGS · O₂</span><span>LEFT HEART</span><span>BODY</span></div>
+        <div className="blood-flow-legend"><span><i className="venous-dot"/> Deoxygenated blood</span><span><i className="arterial-dot"/> Oxygenated blood</span></div>
+      </div>
+    </div>
       <div className="valve-grid"><div><span className="detail-label">TRICUSPID + MITRAL (AV)</span><b>{valveStatus.av}</b></div><div><span className="detail-label">PULMONARY + AORTIC</span><b>{valveStatus.semilunar}</b></div></div>
       <p className="simulation-disclaimer">Teaching cycle timing is simplified: ventricular systole ≈37.5%, diastole ≈50% and atrial systole ≈12.5% of one cycle. Actual phase durations vary with heart rate and physiology.</p>
       <p className="simulation-disclaimer">Valve states are phase-based teaching explanations; individual valve leaflets are not present or animated in the 3D asset.</p>
-      <p className="simulation-disclaimer">Simplified educational model. Cardiac output is calculated from selected inputs; it is not measured. Valve movement and blood-fluid dynamics are not simulated.</p>
+      <p className="simulation-disclaimer">Simplified educational model. Cardiac output is calculated from selected inputs; it is not measured. The animated blood-flow graphic is a schematic teaching aid, not fluid moving inside the 3D heart mesh.</p>
     </section>}
     {studyTab === "ecg" && <section className="ecg-panel">
       <div className="ecg-heading"><div><span className="eyebrow"><Activity size={13}/> ELECTRICAL ACTIVITY</span><h3>ECG · P–QRS–T</h3><p>Illustrative waveform paced by the selected heart rate. Not a patient ECG or diagnostic tracing.</p></div><div className="ecg-rate"><strong>{heartRate}</strong><span>BPM</span></div></div>
