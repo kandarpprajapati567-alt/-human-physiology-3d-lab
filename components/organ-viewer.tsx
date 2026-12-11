@@ -128,17 +128,16 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
     model.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
       const id = getStructureId(object);
-      const baseColor = palette[id];
       object.visible = visibleIds.has(id) && (!isolateSelected || id === selected);
-      if (!baseColor) return;
+      if (!palette[id]) return;
       const currentMaterials = Array.isArray(object.material) ? object.material : [object.material];
       currentMaterials.forEach((current) => {
         const material = current as THREE.MeshStandardMaterial;
-        material.color.set(baseColor);
-        material.roughness = 0.48;
-        material.metalness = 0.015;
-        material.emissive.set(id === selected ? baseColor : "#000000");
-        material.emissiveIntensity = id === selected ? 0.13 : 0;
+        // Keep the BodyParts3D material's anatomical base colour; do not repaint it.
+        material.roughness = 0.72;
+        material.metalness = 0;
+        material.emissive.set(id === selected ? "#ffffff" : "#000000");
+        material.emissiveIntensity = id === selected ? 0.055 : 0;
         material.transparent = false;
         material.opacity = 1;
         material.depthWrite = true;
@@ -175,7 +174,7 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
 
     if (state.clock.elapsedTime - lastUiUpdate.current > 0.12) {
       lastUiUpdate.current = state.clock.elapsedTime;
-      const systole = phase >= 0.38 && phase < 0.68;
+      const systole = phase >= 0.08 && phase < 0.43;
       onPhaseChange(Math.round(phase * 100), systole ? "Ventricular systole" : "Diastole");
     }
   });
