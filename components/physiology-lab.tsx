@@ -40,13 +40,13 @@ export default function PhysiologyLab() {
         <div className="panel-heading"><div><span className="eyebrow">3D ANATOMY VIEWER</span><h2>{organ.title}</h2></div><span className="anatomy-tag"><span className="live-dot"/> LIVE MODEL</span></div>
         <div className="viewer-frame">
           <div className="viewer-topline"><span>FIG. 0{(Object.keys(organs) as OrganKey[]).indexOf(active)+1} / {organ.label.toUpperCase()}</span><span>DRAG TO ROTATE · SCROLL TO ZOOM</span></div>
-          <OrganViewer organ={active} selected={selected} onSelect={setSelected} playing={playing}/>
+          <OrganViewer organ={active} selected={selected} onSelect={setSelected} playing={playing} showLabels={showLabels}/>
           <div className="viewer-controls">
             <button onClick={() => setPlaying(v => !v)}><span className={playing ? "control-pulse" : ""}>{playing ? <Activity size={15}/> : <Play size={15}/>}</span>{playing ? "Pause motion" : "Play motion"}</button>
             <button onClick={() => setShowLabels(v => !v)}><Layers3 size={15}/>{showLabels ? "Hide labels" : "Show labels"}</button>
-            <button onClick={() => setSelected(organ.structures[0].name)}><RotateCcw size={15}/>Reset view</button>
+            <button onClick={() => setSelected(organ.structures[0].name)}><RotateCcw size={15}/>Select first part</button>
           </div>
-          {!showLabels && <div className="labels-note">Structure labels hidden in the viewer</div>}
+          
         </div>
         <div className="viewer-caption"><span><i className="legend-dot"/> Selected structure</span><span>Conceptual educational model · Not to scale</span></div>
       </div>
