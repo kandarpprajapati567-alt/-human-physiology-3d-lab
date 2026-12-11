@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { Activity, Atom, BookOpen, ChevronRight, CircleHelp, HeartPulse, Play, RotateCcw, Search, Sparkles, Gauge, Waves } from "lucide-react";
+import { Activity, Atom, BookOpen, ChevronRight, CircleHelp, HeartPulse, Play, RotateCcw, Search, Sparkles, Gauge, Waves, ScanEye, Rotate3D, Focus } from "lucide-react";
 import { organs } from "@/lib/organs";
 
 const OrganViewer = dynamic(() => import("@/components/organ-viewer"), {
@@ -20,6 +20,9 @@ export default function PhysiologyLab() {
   const [strokeVolume, setStrokeVolume] = useState(70);
   const [phase, setPhase] = useState<PhaseName>("Diastole");
   const [phaseProgress, setPhaseProgress] = useState(0);
+  const [autoRotate, setAutoRotate] = useState(false);
+  const [isolateSelected, setIsolateSelected] = useState(false);
+  const [resetViewKey, setResetViewKey] = useState(0);
   const organ = organs.heart;
   const structures = useMemo(
     () => organ.structures.filter(s => s.name.toLowerCase().includes(query.toLowerCase())),
@@ -64,10 +67,15 @@ export default function PhysiologyLab() {
         <div className="panel-heading"><div><span className="eyebrow">BODY PARTS 3D • CC BY 4.0</span><h2>{organ.title}</h2></div><span className="anatomy-tag"><span className="live-dot"/> REAL ANATOMICAL MESH</span></div>
         <div className="viewer-frame">
           <div className="viewer-topline"><span>FIG. 01 / HEART</span><span>DRAG TO ROTATE · PINCH TO ZOOM</span></div>
-          <OrganViewer organ="heart" selected={selected} onSelect={setSelected} playing={playing} heartRate={heartRate} onPhaseChange={(progress, name) => { setPhaseProgress(progress); setPhase(name); }}/>
+          <OrganViewer organ="heart" selected={selected} onSelect={setSelected} playing={playing} heartRate={heartRate} autoRotate={autoRotate} isolateSelected={isolateSelected} resetViewKey={resetViewKey} onPhaseChange={(progress, name) => { setPhaseProgress(progress); setPhase(name); }}/>
+          <div className="viewer-tools" aria-label="3D viewer tools">
+            <button className={autoRotate ? "viewer-tool active" : "viewer-tool"} onClick={() => setAutoRotate(v => !v)} aria-pressed={autoRotate} title="Toggle automatic rotation"><Rotate3D size={15}/><span>Auto rotate</span></button>
+            <button className={isolateSelected ? "viewer-tool active" : "viewer-tool"} onClick={() => setIsolateSelected(v => !v)} aria-pressed={isolateSelected} title="Show only the selected anatomical structure"><ScanEye size={15}/><span>{isolateSelected ? "Show all" : "Isolate part"}</span></button>
+            <button className="viewer-tool" onClick={() => { setResetViewKey(v => v + 1); setAutoRotate(false); }} title="Reset camera position"><RotateCcw size={15}/><span>Reset view</span></button>
+          </div>
           <div className="viewer-controls">
             <button onClick={() => setPlaying(v => !v)}><span className={playing ? "control-pulse" : ""}>{playing ? <Activity size={15}/> : <Play size={15}/>}</span>{playing ? "Pause cycle" : "Play cycle"}</button>
-            <button onClick={() => setSelected("left-ventricle")}><RotateCcw size={15}/>Reset selection</button>
+            <button onClick={() => { setSelected("left-ventricle"); setIsolateSelected(false); }}><Focus size={15}/>Reset selection</button>
           </div>
         </div>
         <div className="viewer-caption"><span><i className="legend-dot"/> Selected anatomical structure</span><span>BodyParts3D mesh · 2.52 MB</span></div>
