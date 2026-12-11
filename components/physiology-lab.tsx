@@ -52,7 +52,12 @@ export default function PhysiologyLab() {
     ),
     [organ.structures, query, visibleIds]
   );
-  const detail = organ.structures.find(s => s.id === selected) ?? organ.structures[0];
+  useEffect(() => {
+    if (structures.length > 0 && !structures.some(s => s.id === selected)) {
+      setSelected(structures[0].id);
+    }
+  }, [structures, selected]);
+  const detail = structures.find(s => s.id === selected) ?? structures[0] ?? organ.structures[0];
   const cardiacOutput = (heartRate * strokeVolume / 1000).toFixed(2);
   const isVentricularSystole = phase === "Ventricular systole";
   const valveStatus = isVentricularSystole
