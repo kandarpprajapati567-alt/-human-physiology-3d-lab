@@ -18,6 +18,8 @@ type Props = {
   visibleStructureIds: string[];
   resetViewKey: number;
   onPhaseChange: (progress: number, phase: PhaseName) => void;
+  modelTestKey: number;
+  onModelTestResult: (result: { total: number; loaded: number; meshCount: number; missing: string[] }) => void;
 };
 
 const structureAliases: Record<string, string> = {
@@ -112,7 +114,7 @@ function smoothPulse(phase: number, start: number, peak: number, end: number) {
   return 1 - t * t * (3 - 2 * t);
 }
 
-function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, visibleStructureIds, onPhaseChange }: Omit<Props, "organ" | "autoRotate" | "resetViewKey">) {
+function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, visibleStructureIds, onPhaseChange, modelTestKey, onModelTestResult }: Omit<Props, "organ" | "autoRotate" | "resetViewKey">) {
   const { scene } = useGLTF("/models/heart.glb");
   const { scene: componentScene } = useGLTF("/models/heart-components.glb");
   const model = useMemo(() => {
@@ -170,6 +172,21 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
   const lastNormalUpdate = useRef(0);
   const pulseGroup = useRef<THREE.Group>(null);
   const visibleIds = useMemo(() => new Set(visibleStructureIds), [visibleStructureIds]);
+
+  useEffect(() => {
+    if (modelTestKey <= 0) return;
+    const found = new Set<string>();
+    let meshCount = 0;
+    model.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      meshCount += 1;
+      const id = getStructureId(object);
+      if (palette[id]) found.add(id);
+    });
+    const expected = Object.keys(palette);
+    const missing = expected.filter((id) => !found.has(id));
+    onModelTestResult({ total: expected.length, loaded: expected.length - missing.length, meshCount, missing });
+  }, [model, modelTestKey, onModelTestResult]);
 
   useEffect(() => {
     model.traverse((object) => {
@@ -296,6 +313,8 @@ export default function OrganViewer(props: Props) {
         isolateSelected={props.isolateSelected}
         visibleStructureIds={props.visibleStructureIds}
         onPhaseChange={props.onPhaseChange}
+        modelTestKey={props.modelTestKey}
+        onModelTestResult={props.onModelTestResult}
       />
       <ContactShadows position={[0, -1.42, 0]} opacity={0.34} scale={3.7} blur={2.4} far={2.5} resolution={256} />
       <CameraRig autoRotate={props.autoRotate} resetViewKey={props.resetViewKey} />
