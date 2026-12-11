@@ -119,7 +119,7 @@ function smoothPulse(phase: number, start: number, peak: number, end: number) {
 
 type AnatomicalRegion = { center: THREE.Vector3; size: THREE.Vector3; min: THREE.Vector3 };
 
-function BloodPool({ region, chamber, phaseRef }: { region: AnatomicalRegion; chamber: "atrium" | "ventricle"; phaseRef: MutableRefObject<number> }) {
+function BloodPool({ region, chamber, color, phaseRef }: { region: AnatomicalRegion; chamber: "atrium" | "ventricle"; color: string; phaseRef: MutableRefObject<number> }) {
   const pool = useRef<THREE.Mesh>(null);
   useFrame(() => {
     if (!pool.current) return;
@@ -132,7 +132,6 @@ function BloodPool({ region, chamber, phaseRef }: { region: AnatomicalRegion; ch
     pool.current.position.set(region.center.x, region.min.y + region.size.y * (0.16 + fill * 0.27), region.center.z);
     pool.current.scale.set(region.size.x * 0.27, region.size.y * (0.13 + fill * 0.19), region.size.z * 0.27);
   });
-  const color = chamber === "atrium" ? "#477fa5" : "#a44850";
   return <mesh ref={pool} renderOrder={2}>
     <sphereGeometry args={[1, 28, 20]} />
     <meshPhysicalMaterial color={color} roughness={0.2} metalness={0} transparent opacity={0.78} depthWrite={false} side={THREE.DoubleSide} clearcoat={0.45} clearcoatRoughness={0.2} />
@@ -308,7 +307,8 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
       const isValve = deformer.kind === "av-valve" || deformer.kind === "semilunar-valve";
       const amount = deformer.kind === "atrium" ? atrialContraction : ventricularContraction;
       const valveFlex = isValve
-        ? (deformer.kind === "av-valve" ? 1 - ventricularContraction : ventricularContraction) * 0.035
+        ? (deformer.kind === "av-valve" ? 1 - ventricularContraction : ventricularContraction)
+          * (deformer.mesh.geometry.boundingBox?.getSize(new THREE.Vector3()).length() ?? 1) * 0.018
         : 0;
       const radial = 1 - amount * (deformer.kind === "ventricle" ? 0.105 : deformer.kind === "papillary" ? 0.018 : deformer.kind === "atrium" ? 0.055 : 0.012);
       const longitudinal = 1 - amount * (deformer.kind === "ventricle" ? 0.052 : 0.025);
@@ -366,7 +366,7 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, vi
         const region = regions[id];
         const chamber = id.includes("ventricle") ? "ventricle" : "atrium";
         const canShow = !isolateSelected || selected === id;
-        return region && canShow && visibleIds.has(id) ? <BloodPool key={id} region={region} chamber={chamber} phaseRef={phaseRef} /> : null;
+        return region && canShow && visibleIds.has(id) ? <BloodPool key={id} region={region} chamber={chamber} color={id.startsWith("right-") ? "#477fa5" : "#a44850"} phaseRef={phaseRef} /> : null;
       })}
       {!isolateSelected && flowStreams.map((stream, index) => (
         visibleIds.has(stream.from) && visibleIds.has(stream.to)
