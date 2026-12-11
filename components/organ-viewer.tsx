@@ -19,6 +19,23 @@ type Props = {
   onPhaseChange: (progress: number, phase: PhaseName) => void;
 };
 
+const structureAliases: Record<string, string> = {
+  "fma9457": "right-atrium", "wall-of-right-atrium": "right-atrium",
+  "fma9531": "left-atrium", "wall-of-left-atrium": "left-atrium",
+  "fma13884": "ventricular-wall", "wall-of-ventricle": "ventricular-wall",
+  "fma9291": "right-ventricle", "cavity-of-right-ventricle": "right-ventricle",
+  "fma9466": "left-ventricle", "cavity-of-left-ventricle": "left-ventricle",
+  "fma3736": "ascending-aorta", "fma3768": "aortic-arch",
+  "fma8612": "pulmonary-trunk", "fma4720": "superior-vena-cava",
+  "fma50040": "left-coronary", "fma50039": "right-coronary",
+};
+
+function getStructureId(object: THREE.Object3D) {
+  const raw = String(object.userData.structureId || object.name || "").toLowerCase();
+  const normalized = raw.replace(/[\\s_]+/g, "-");
+  return structureAliases[normalized] || normalized;
+}
+
 const palette: Record<string, string> = {
   "right-atrium": "#a96d70",
   "left-atrium": "#b77c76",
@@ -79,7 +96,7 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, on
     const found: Deformer[] = [];
     model.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
-      const id = object.userData.structureId || object.name;
+      const id = getStructureId(object);
       const kind = id === "ventricular-wall" ? "ventricle"
         : id === "right-atrium" || id === "left-atrium" ? "atrium" : null;
       if (!kind) return;
@@ -100,6 +117,7 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, on
 
   const phaseRef = useRef(0.12);
   const lastUiUpdate = useRef(0);
+  const lastNormalUpdate = useRef(0);
 
   useEffect(() => {
     model.traverse((object) => {
@@ -135,15 +153,18 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, on
       const radial = 1 - amount * (deformer.kind === "ventricle" ? 0.075 : 0.035);
       const longitudinal = 1 - amount * (deformer.kind === "ventricle" ? 0.035 : 0.018);
       const source = deformer.original;
-      const target = deformer.position.array as Float32Array;
+      const target = deformer.position.array as unknown as Float32Array;
       for (let i = 0; i < source.length; i += 3) {
         target[i] = deformer.center.x + (source[i] - deformer.center.x) * radial;
         target[i + 1] = deformer.center.y + (source[i + 1] - deformer.center.y) * longitudinal;
         target[i + 2] = deformer.center.z + (source[i + 2] - deformer.center.z) * radial;
       }
       deformer.position.needsUpdate = true;
-      deformer.mesh.geometry.computeVertexNormals();
-      deformer.mesh.geometry.computeBoundingSphere();
+    }
+
+    if (state.clock.elapsedTime - lastNormalUpdate.current > 1 / 30) {
+      lastNormalUpdate.current = state.clock.elapsedTime;
+      for (const deformer of deformers) deformer.mesh.geometry.computeVertexNormals();
     }
 
     if (state.clock.elapsedTime - lastUiUpdate.current > 0.12) {
@@ -162,7 +183,7 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, on
           let object: THREE.Object3D | null = event.object;
           while (object && !(object instanceof THREE.Mesh)) object = object.parent;
           if (!object) return;
-          const id = object.userData.structureId || object.name;
+          const id = getStructureId(object);
           if (palette[id]) onSelect(id);
         }}
       />
