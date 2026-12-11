@@ -1,73 +1,53 @@
 import { Heart, Wind, Bean, ScanFace } from "lucide-react";
 
 export type OrganKey = "heart" | "lungs" | "kidney" | "skin";
+
 export const organs = {
   heart: {
-    label:"Heart", subtitle:"Cardiovascular", title:"The human heart",
-    icon:Heart,
-    overview:"A muscular, four-chambered pump that maintains blood circulation through the pulmonary and systemic circuits.",
-    role:"Blood circulation", location:"Thoracic cavity",
-    processTitle:"The cardiac cycle",
-    process:"Watch the heart contract and relax rhythmically. The chambers fill during diastole and eject blood during systole.",
-    structures:[
-      {name:"Left ventricle",description:"The thick-walled lower-left chamber of the heart. Its myocardium is especially powerful.",function:"Pumps oxygenated blood into the aorta and onward to the systemic circulation."},
-      {name:"Right ventricle",description:"The lower-right chamber with a thinner wall than the left ventricle.",function:"Pumps deoxygenated blood through the pulmonary artery to the lungs."},
-      {name:"Left atrium",description:"The upper-left receiving chamber of the heart.",function:"Receives oxygen-rich blood from the pulmonary veins and passes it to the left ventricle."},
-      {name:"Right atrium",description:"The upper-right receiving chamber of the heart.",function:"Receives systemic venous blood through the venae cavae."},
-      {name:"Aorta",description:"The largest artery, arising from the left ventricle.",function:"Distributes oxygenated blood to the body."},
-      {name:"Pulmonary artery",description:"The vessel leaving the right ventricle.",function:"Carries deoxygenated blood to the lungs for gas exchange."},
-      {name:"Septum",description:"A muscular partition separating the right and left sides of the heart.",function:"Prevents mixing of oxygenated and deoxygenated blood under normal conditions."},
-      {name:"Valves",description:"One-way structures between chambers and at the arterial outlets.",function:"Maintain unidirectional blood flow and prevent backflow."}
+    label: "Heart",
+    subtitle: "Cardiovascular",
+    title: "The human heart",
+    icon: Heart,
+    overview: "A muscular, four-chambered pump that maintains blood circulation through the pulmonary and systemic circuits.",
+    role: "Blood circulation",
+    location: "Middle mediastinum · thoracic cavity",
+    processTitle: "The cardiac cycle",
+    process: "The ventricles contract during systole to eject blood; passive filling and atrial systole complete ventricular filling. The simplified teaching animation below illustrates these phases; it is not a patient-specific or research-grade biomechanical model.",
+    structures: [
+      { id: "right-atrium", name: "Right atrium", description: "The wall of the right atrium, the chamber that receives systemic venous return.", function: "Receives deoxygenated blood from the superior and inferior venae cavae and coronary sinus, then passes it through the tricuspid valve to the right ventricle.", note: "The mesh represents the atrial wall. A proximal inferior vena cava segment is included; the coronary sinus is not separately modelled." },
+      { id: "left-atrium", name: "Left atrium", description: "The wall of the left atrium, the chamber receiving pulmonary venous return.", function: "Receives oxygenated blood from the pulmonary veins and passes it through the mitral valve to the left ventricle.", note: "The mesh represents the atrial wall. Proximal segments of the four pulmonary veins are included; distal branches are not shown." },
+      { id: "ventricular-wall", name: "Ventricular wall", description: "The muscular wall surrounding the right and left ventricular cavities.", function: "Generates the pressure required to eject blood into the pulmonary trunk and aorta.", note: "The source dataset combines both ventricular walls in one selectable mesh; they cannot be isolated separately." },
+      { id: "right-ventricle", name: "Right ventricular cavity", description: "The interior space of the right ventricle.", function: "Receives blood from the right atrium and pumps it through the pulmonary valve into the pulmonary trunk.", note: "This is a surface representing the cavity space, not ventricular muscle tissue." },
+      { id: "left-ventricle", name: "Left ventricular cavity", description: "The interior space of the left ventricle.", function: "Receives blood from the left atrium and ejects it through the aortic valve into the aorta.", note: "This is a surface representing the cavity space, not ventricular muscle tissue." },
+      { id: "ascending-aorta", name: "Ascending aorta", description: "The initial segment of the aorta arising from the left ventricle.", function: "Carries oxygenated blood away from the heart toward the aortic arch and systemic circulation.", note: "Only the ascending segment is included." },
+      { id: "aortic-arch", name: "Aortic arch", description: "The curved segment connecting the ascending and descending aorta.", function: "Distributes blood toward the head, neck and upper limbs through its branches.", note: "The arch is included; its branch vessels and descending aorta are not separately modelled." },
+      { id: "pulmonary-trunk", name: "Pulmonary trunk", description: "The large vessel arising from the right ventricular outflow tract.", function: "Carries deoxygenated blood toward the right and left pulmonary arteries and lungs.", note: "The pulmonary trunk is included; its left and right arterial branches are not." },
+      { id: "superior-vena-cava", name: "Superior vena cava", description: "A large systemic vein entering the superior aspect of the right atrium.", function: "Returns deoxygenated blood from the head, neck, upper limbs and upper thorax to the right atrium.", note: "The superior vena cava is shown as a proximal vessel segment; the brachiocephalic veins are not separately modelled." },
+      { id: "left-coronary", name: "Left coronary artery", description: "The left coronary arterial tree on the surface of the heart.", function: "Supplies oxygenated blood to much of the left myocardium and parts of the interventricular septum.", note: "Small branches are simplified and grouped into one selectable structure." },
+      { id: "right-coronary", name: "Right coronary artery", description: "The right coronary arterial tree on the surface of the heart.", function: "Supplies the right atrium and portions of the ventricles and conduction system.", note: "Small branches are simplified and grouped into one selectable structure." },
+      {"id":"tricuspid-anterior-leaflet","name":"Tricuspid valve · anterior leaflet","description":"The anterior leaflet of the right atrioventricular valve.","function":"Opens during ventricular filling to allow blood to pass from the right atrium into the right ventricle; coapts during systole to help prevent regurgitation.","note":"Separate anatomical leaflet mesh; valve opening and closure are explained by the phase panel but are not mechanically animated."},
+      {"id":"tricuspid-posterior-leaflet","name":"Tricuspid valve · posterior leaflet","description":"The posterior leaflet of the right atrioventricular valve.","function":"Contributes to right atrioventricular valve closure during ventricular systole and permits filling during diastole.","note":"Separate anatomical leaflet mesh; chordae tendineae are not included as selectable meshes."},
+      {"id":"tricuspid-septal-leaflet","name":"Tricuspid valve · septal leaflet","description":"The septal leaflet of the right atrioventricular valve.","function":"Forms the septal portion of the tricuspid valve and helps prevent backflow into the right atrium during right ventricular contraction.","note":"Separate anatomical leaflet mesh; no leaflet hinge or fluid simulation is implemented."},
+      {"id":"mitral-anterior-leaflet","name":"Mitral valve · anterior leaflet","description":"The anterior leaflet of the left atrioventricular (mitral) valve.","function":"Allows left ventricular filling in diastole and coapts with the posterior leaflet during systole to prevent regurgitation into the left atrium.","note":"Separate anatomical leaflet mesh; chordae tendineae are not included as selectable meshes."},
+      {"id":"mitral-posterior-leaflet","name":"Mitral valve · posterior leaflet","description":"The posterior leaflet of the left atrioventricular (mitral) valve.","function":"Supports mitral valve closure during left ventricular systole and permits blood flow into the ventricle during diastole.","note":"Separate anatomical leaflet mesh; valve movement is not mechanically animated."},
+      {"id":"pulmonary-left-anterior-cusp","name":"Pulmonary valve · left anterior cusp","description":"One of the three semilunar cusps of the pulmonary valve.","function":"Opens during right ventricular ejection and contributes to preventing blood from returning from the pulmonary trunk into the right ventricle.","note":"Separate cusp mesh; the three cusps are static anatomical references."},
+      {"id":"pulmonary-right-anterior-cusp","name":"Pulmonary valve · right anterior cusp","description":"One of the three semilunar cusps of the pulmonary valve.","function":"Coapts with the other pulmonary cusps to close the outflow tract during ventricular relaxation.","note":"Separate cusp mesh; no pressure-driven leaflet motion is simulated."},
+      {"id":"pulmonary-posterior-cusp","name":"Pulmonary valve · posterior cusp","description":"The posterior semilunar cusp of the pulmonary valve.","function":"Helps prevent backflow from the pulmonary trunk into the right ventricle after ejection.","note":"Separate cusp mesh; no pressure-driven leaflet motion is simulated."},
+      {"id":"aortic-right-posterior-cusp","name":"Aortic valve · right posterior cusp","description":"One of the three semilunar cusps of the aortic valve.","function":"Coapts with the other aortic cusps to prevent blood returning from the aorta into the left ventricle.","note":"Separate cusp mesh; coronary ostia are not separately represented on this cusp asset."},
+      {"id":"aortic-anterior-cusp","name":"Aortic valve · anterior cusp","description":"The anterior semilunar cusp of the aortic valve.","function":"Opens during left ventricular ejection and coapts during ventricular relaxation to prevent aortic regurgitation.","note":"Separate cusp mesh; valve motion is not mechanically animated."},
+      {"id":"aortic-left-posterior-cusp","name":"Aortic valve · left posterior cusp","description":"One of the three semilunar cusps of the aortic valve.","function":"Forms part of the aortic valve closure mechanism and helps prevent blood returning to the left ventricle.","note":"Separate cusp mesh; valve motion is not mechanically animated."},
+      {"id":"right-ventricle-anterior-papillary-muscle","name":"Right ventricle · anterior papillary muscle","description":"The anterior papillary muscle within the right ventricle.","function":"Contracts with the right ventricle and tensions chordae tendineae attached to the tricuspid valve during systole.","note":"Separate muscle mesh; chordae tendineae are not included in the current asset."},
+      {"id":"right-ventricle-posterior-papillary-muscle","name":"Right ventricle · posterior papillary muscle","description":"The posterior papillary muscle within the right ventricle.","function":"Helps maintain tricuspid leaflet position by tensioning its chordae during ventricular systole.","note":"Separate muscle mesh; its contraction is only an illustrative deformation."},
+      {"id":"right-ventricle-septal-papillary-muscle","name":"Right ventricle · septal papillary muscle","description":"The septal papillary muscle within the right ventricle.","function":"Contributes to tricuspid valve support by tensioning chordae tendineae during right ventricular contraction.","note":"Separate muscle mesh; chordae and septal wall subdivisions are not separate meshes."},
+      {"id":"left-ventricle-lateral-papillary-muscle","name":"Left ventricle · lateral papillary muscle","description":"The lateral papillary muscle of the left ventricle.","function":"Contracts with the left ventricle and tensions chordae tendineae to prevent prolapse of the mitral leaflets during systole.","note":"The source groups two mesh elements into this selectable muscle; chordae tendineae are not included."},
+      {"id":"inferior-vena-cava","name":"Inferior vena cava · proximal segment","description":"The proximal inferior vena cava segment approaching the right atrium from below.","function":"Returns deoxygenated blood from the lower body to the right atrium.","note":"Only the proximal segment near the heart is included; the full abdominal and pelvic vessel is not shown."},
+      {"id":"right-superior-pulmonary-vein","name":"Right superior pulmonary vein · proximal segments","description":"Proximal segments of the right superior pulmonary vein.","function":"Returns oxygenated blood from the right lung to the left atrium.","note":"Only selected proximal mesh segments are included to preserve the heart-scale view; the complete pulmonary venous tree is not shown."},
+      {"id":"right-inferior-pulmonary-vein","name":"Right inferior pulmonary vein · proximal segments","description":"Proximal segments of the right inferior pulmonary vein.","function":"Returns oxygenated blood from the right lower lung to the left atrium.","note":"Only selected proximal mesh segments are included; distal branches are not shown."},
+      {"id":"left-superior-pulmonary-vein","name":"Left superior pulmonary vein · proximal segments","description":"Proximal segments of the left superior pulmonary vein.","function":"Returns oxygenated blood from the left upper lung to the left atrium.","note":"Only selected proximal mesh segments are included; distal branches are not shown."},
+      {"id":"left-inferior-pulmonary-vein","name":"Left inferior pulmonary vein · proximal segments","description":"Proximal segments of the left inferior pulmonary vein.","function":"Returns oxygenated blood from the left lower lung to the left atrium.","note":"Only selected proximal mesh segments are included; distal branches are not shown."}
     ]
   },
-  lungs: {
-    label:"Lungs", subtitle:"Respiratory", title:"The human lungs", icon:Wind,
-    overview:"A paired, elastic respiratory organ where oxygen enters the blood and carbon dioxide is removed by diffusion.",
-    role:"Gas exchange", location:"Thoracic cavity",
-    processTitle:"Ventilation & gas exchange",
-    process:"The diaphragm contracts and moves downward during inspiration, expanding the thoracic cavity. Oxygen and carbon dioxide diffuse across the alveolar-capillary membrane.",
-    structures:[
-      {name:"Right lung",description:"The larger lung, divided into superior, middle and inferior lobes.",function:"Contains branching airways and alveoli for gas exchange."},
-      {name:"Left lung",description:"Slightly smaller to accommodate the heart; divided into superior and inferior lobes.",function:"Performs gas exchange with a cardiac notch along its medial border."},
-      {name:"Trachea",description:"A flexible airway supported by C-shaped cartilaginous rings.",function:"Conducts air from the larynx into the main bronchi."},
-      {name:"Primary bronchi",description:"The two main branches of the trachea entering each lung.",function:"Carry air into the right and left lungs."},
-      {name:"Bronchioles",description:"Smaller branching airways with smooth muscle in their walls.",function:"Regulate airflow resistance and distribute air toward alveoli."},
-      {name:"Alveoli",description:"Microscopic thin-walled air sacs surrounded by pulmonary capillaries.",function:"Primary site of oxygen and carbon dioxide diffusion."},
-      {name:"Diaphragm",description:"A dome-shaped skeletal muscle forming the floor of the thoracic cavity.",function:"Main muscle of inspiration; contraction increases thoracic volume."}
-    ]
-  },
-  kidney: {
-    label:"Kidney", subtitle:"Urinary", title:"The human kidney", icon:Bean,
-    overview:"A bean-shaped organ that filters plasma, regulates fluid and electrolyte balance, and contributes to blood pressure and red-cell regulation.",
-    role:"Filtration & balance", location:"Posterior abdomen",
-    processTitle:"Urine formation",
-    process:"Blood is filtered at the glomerulus. Selective reabsorption returns useful substances to the blood, while secretion adds selected substances to tubular fluid.",
-    structures:[
-      {name:"Renal cortex",description:"The outer, granular region of the kidney.",function:"Contains renal corpuscles and convoluted tubules; important in filtration and early tubular processing."},
-      {name:"Renal medulla",description:"The inner region arranged into renal pyramids.",function:"Contains loops of Henle and collecting ducts that establish the concentration gradient."},
-      {name:"Renal pelvis",description:"A funnel-shaped collecting space at the kidney hilum.",function:"Collects urine from major calyces and directs it into the ureter."},
-      {name:"Glomerulus",description:"A tuft of fenestrated capillaries within Bowman's capsule.",function:"Filters water and small solutes from blood into the capsular space."},
-      {name:"Bowman's capsule",description:"A double-walled cup surrounding the glomerular capillaries.",function:"Collects glomerular filtrate and channels it into the proximal tubule."},
-      {name:"Loop of Henle",description:"A U-shaped segment of the nephron extending into the medulla.",function:"Builds the medullary osmotic gradient, helping concentrate urine."},
-      {name:"Collecting duct",description:"A terminal tubular pathway receiving fluid from multiple nephrons.",function:"Fine-tunes water reabsorption, influenced by antidiuretic hormone."},
-      {name:"Ureter",description:"A muscular tube extending from the renal pelvis to the urinary bladder.",function:"Transports urine by peristaltic contractions."}
-    ]
-  },
-  skin: {
-    label:"Skin", subtitle:"Integumentary", title:"The human skin", icon:ScanFace,
-    overview:"The body's largest organ and protective interface with the environment, involved in sensation, temperature regulation and barrier function.",
-    role:"Protection & regulation", location:"Body surface",
-    processTitle:"Thermoregulation",
-    process:"When body temperature rises, dermal blood vessels dilate and sweat glands release sweat. Evaporation removes heat and helps cool the body.",
-    structures:[
-      {name:"Epidermis",description:"The outer, avascular epithelial layer, mainly composed of keratinocytes.",function:"Forms a protective barrier against water loss, pathogens and environmental injury."},
-      {name:"Dermis",description:"A connective-tissue layer containing collagen, elastin, vessels, nerves and skin appendages.",function:"Provides strength, elasticity, nourishment to the epidermis and sensory support."},
-      {name:"Hypodermis",description:"Subcutaneous tissue beneath the dermis, rich in adipose and loose connective tissue.",function:"Insulates, cushions, stores energy and anchors skin to deeper structures."},
-      {name:"Hair follicle",description:"A tubular epidermal invagination extending into the dermis.",function:"Produces and anchors hair; associated with sebaceous glands and arrector pili muscles."},
-      {name:"Sweat gland",description:"A coiled tubular gland located in the dermis or deeper tissue.",function:"Secretes sweat for evaporative cooling and minor excretion."},
-      {name:"Sebaceous gland",description:"A holocrine gland usually opening into a hair follicle.",function:"Secretes sebum to lubricate and help waterproof skin and hair."},
-      {name:"Blood vessels",description:"A network of arteries, veins and capillaries in the dermis and subcutis.",function:"Supply nutrients and participate in heat exchange through vasodilation and vasoconstriction."},
-      {name:"Sensory receptors",description:"Specialized nerve endings and receptor structures distributed through skin.",function:"Detect touch, pressure, vibration, temperature and pain."}
-    ]
-  }
+  lungs: { label: "Lungs", subtitle: "Respiratory", title: "The human lungs", icon: Wind, overview: "Respiratory anatomy module in development.", role: "Gas exchange", location: "Thoracic cavity", processTitle: "Ventilation & gas exchange", process: "This module will be enabled after its anatomical mesh and respiratory simulation are verified.", structures: [] },
+  kidney: { label: "Kidney", subtitle: "Urinary", title: "The human kidney", icon: Bean, overview: "Renal anatomy module in development.", role: "Filtration & balance", location: "Posterior abdomen", processTitle: "Urine formation", process: "This module will be enabled after its anatomical mesh and renal simulation are verified.", structures: [] },
+  skin: { label: "Skin", subtitle: "Integumentary", title: "The human skin", icon: ScanFace, overview: "Integumentary anatomy module in development.", role: "Protection & regulation", location: "Body surface", processTitle: "Thermoregulation", process: "This module will be enabled after its anatomical mesh and thermoregulation simulation are verified.", structures: [] }
 } as const;

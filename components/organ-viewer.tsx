@@ -1,81 +1,307 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Html, OrbitControls, PerspectiveCamera } from "@react-three/drei";
-import { createContext, Suspense, useContext, useRef } from "react";
+import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { ContactShadows, OrbitControls, useGLTF } from "@react-three/drei";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { OrganKey } from "@/lib/organs";
 
-type Props = { organ: OrganKey; selected: string; onSelect: (name: string) => void; playing: boolean };
-const LabelsContext = createContext(true);
-function Part({name,position,scale,color,selected,onSelect,playing,shape="sphere",rotation=[0,0,0]}:{name:string;position:[number,number,number];scale:[number,number,number];color:string;selected:boolean;onSelect:(s:string)=>void;playing:boolean;shape?:"sphere"|"cylinder"|"capsule";rotation?:[number,number,number]}) {
-  const ref=useRef<THREE.Mesh>(null);
-  const showLabels=useContext(LabelsContext);
-  useFrame(({clock})=>{if(ref.current){const pulse=playing?1+Math.sin(clock.elapsedTime*2.8)*0.025:1;ref.current.scale.set(scale[0]*pulse,scale[1]*pulse,scale[2]*pulse);}});
-  return <mesh ref={ref} position={position} rotation={rotation} onClick={e=>{e.stopPropagation();onSelect(name);}} castShadow receiveShadow>
-    {shape==="cylinder"?<cylinderGeometry args={[scale[0],scale[0],scale[1]*2,24]}/>:<sphereGeometry args={[1,32,24]}/>}
-    <meshStandardMaterial color={selected?"#f6bd72":color} roughness={0.48} emissive={selected?"#9b5422":"#000000"} emissiveIntensity={selected?0.18:0}/>
-  </mesh>;
+type PhaseName = "Atrial systole" | "Ventricular systole" | "Diastole";
+type Props = {
+  organ: OrganKey;
+  selected: string;
+  onSelect: (id: string) => void;
+  playing: boolean;
+  heartRate: number;
+  autoRotate: boolean;
+  isolateSelected: boolean;
+  visibleStructureIds: string[];
+  resetViewKey: number;
+  onPhaseChange: (progress: number, phase: PhaseName) => void;
+};
+
+const structureAliases: Record<string, string> = {
+  "fma9457": "right-atrium", "wall-of-right-atrium": "right-atrium",
+  "fma9531": "left-atrium", "wall-of-left-atrium": "left-atrium",
+  "fma13884": "ventricular-wall", "wall-of-ventricle": "ventricular-wall",
+  "fma9291": "right-ventricle", "cavity-of-right-ventricle": "right-ventricle",
+  "fma9466": "left-ventricle", "cavity-of-left-ventricle": "left-ventricle",
+  "fma3736": "ascending-aorta", "fma3768": "aortic-arch",
+  "fma8612": "pulmonary-trunk", "fma4720": "superior-vena-cava",
+  "fma50040": "left-coronary", "fma50039": "right-coronary",
+  // Supplemental BodyParts3D structures (valve leaflets, cusps, papillary muscles and vessels).
+  "fma7238": "tricuspid-anterior-leaflet", "anterior-leaflet-of-tricuspid-valve": "tricuspid-anterior-leaflet",
+  "fma7239": "tricuspid-posterior-leaflet", "posterior-leaflet-of-tricuspid-valve": "tricuspid-posterior-leaflet",
+  "fma7240": "tricuspid-septal-leaflet", "septal-leaflet-of-tricuspid-valve": "tricuspid-septal-leaflet",
+  "fma7242": "mitral-anterior-leaflet", "anterior-leaflet-of-mitral-valve": "mitral-anterior-leaflet",
+  "fma7243": "mitral-posterior-leaflet", "posterior-leaflet-of-mitral-valve": "mitral-posterior-leaflet",
+  "fma7247": "pulmonary-left-anterior-cusp", "left-anterior-cusp-of-pulmonary-valve": "pulmonary-left-anterior-cusp",
+  "fma7249": "pulmonary-right-anterior-cusp", "right-anterior-cusp-of-pulmonary-valve": "pulmonary-right-anterior-cusp",
+  "fma7250": "pulmonary-posterior-cusp", "posterior-cusp-of-pulmonary-valve": "pulmonary-posterior-cusp",
+  "fma7252": "aortic-right-posterior-cusp", "right-posterior-cusp-of-aortic-valve": "aortic-right-posterior-cusp",
+  "fma7253": "aortic-anterior-cusp", "anterior-cusp-of-aortic-valve": "aortic-anterior-cusp",
+  "fma7254": "aortic-left-posterior-cusp", "left-posterior-cusp-of-aortic-valve": "aortic-left-posterior-cusp",
+  "fma7260": "right-ventricle-anterior-papillary-muscle", "anterior-papillary-muscle-of-right-ventricle": "right-ventricle-anterior-papillary-muscle",
+  "fma7261": "right-ventricle-posterior-papillary-muscle", "posterior-papillary-muscle-of-right-ventricle": "right-ventricle-posterior-papillary-muscle",
+  "fma7262": "right-ventricle-septal-papillary-muscle", "septal-papillary-muscle-of-right-ventricle": "right-ventricle-septal-papillary-muscle",
+  "fma7264": "left-ventricle-lateral-papillary-muscle", "lateral-papillary-muscle-of-left-ventricle": "left-ventricle-lateral-papillary-muscle",
+  "fma10951": "inferior-vena-cava", "inferior-vena-cava-proximal-segment": "inferior-vena-cava",
+  "fma49914": "right-superior-pulmonary-vein", "right-superior-pulmonary-vein-proximal-segments": "right-superior-pulmonary-vein",
+  "fma49911": "right-inferior-pulmonary-vein", "right-inferior-pulmonary-vein-proximal-segments": "right-inferior-pulmonary-vein",
+  "fma49916": "left-superior-pulmonary-vein", "left-superior-pulmonary-vein-proximal-segments": "left-superior-pulmonary-vein",
+  "fma49913": "left-inferior-pulmonary-vein", "left-inferior-pulmonary-vein-proximal-segments": "left-inferior-pulmonary-vein",
+};
+
+function getStructureId(object: THREE.Object3D) {
+  const raw = String(object.userData.structureId || object.name || "").toLowerCase();
+  const normalized = raw.replace(/[\s_-]+/g, "-");
+  const fma = raw.match(/fma[\s_-]?(\d+)/i);
+  const fmaId = fma ? `fma${fma[1]}` : "";
+  return structureAliases[normalized] || structureAliases[fmaId] || structureAliases[normalized.replace(/-/g, "")] || normalized;
 }
-function HeartModel({selected,onSelect,playing}:{selected:string;onSelect:(s:string)=>void;playing:boolean}) {
-  const p=(name:string,pos:[number,number,number],scale:[number,number,number],color:string)=><Part key={name} name={name} position={pos} scale={scale} color={color} selected={selected===name} onSelect={onSelect} playing={playing}/>;
-  return <group rotation={[0.12,0,-0.12]} scale={1.12}>
-    {p("Left ventricle",[0.28,-0.48,0],[0.42,0.58,0.36],"#b52f42")}
-    {p("Right ventricle",[-0.3,-0.48,0.02],[0.39,0.55,0.34],"#d45a63")}
-    {p("Left atrium",[0.3,0.35,0],[0.34,0.34,0.31],"#d85d69")}
-    {p("Right atrium",[-0.3,0.35,0.02],[0.34,0.34,0.31],"#e07a80")}
-    {p("Septum",[0,-0.2,0.31],[0.075,0.72,0.06],"#f1a3a0")}
-    {p("Aorta",[0.08,0.95,0],[0.14,0.58,0.14],"#d75a3e")}
-    {p("Pulmonary artery",[-0.38,0.92,0],[0.13,0.48,0.13],"#548eb8")}
-    {p("Valves",[0,-0.02,0.38],[0.18,0.12,0.06],"#e9c78b")}
-    <mesh position={[0.08,1.18,0]} rotation={[0,0,Math.PI/2]}><torusGeometry args={[0.2,0.075,12,32,Math.PI*1.5]}/><meshStandardMaterial color="#d75a3e"/></mesh>
-  </group>;
+
+const palette: Record<string, string> = {
+  "right-atrium": "#a96d70",
+  "left-atrium": "#b77c76",
+  "ventricular-wall": "#ab6159",
+  "right-ventricle": "#b86661",
+  "left-ventricle": "#d28b72",
+  "ascending-aorta": "#c37f6a",
+  "aortic-arch": "#ca8d78",
+  "pulmonary-trunk": "#789aab",
+  "superior-vena-cava": "#8c9fab",
+  "left-coronary": "#dfb58a",
+  "right-coronary": "#d4a777",
+  "tricuspid-anterior-leaflet": "#dac2aa",
+  "tricuspid-posterior-leaflet": "#dac2aa",
+  "tricuspid-septal-leaflet": "#dac2aa",
+  "mitral-anterior-leaflet": "#dac2aa",
+  "mitral-posterior-leaflet": "#dac2aa",
+  "pulmonary-left-anterior-cusp": "#dac2aa",
+  "pulmonary-right-anterior-cusp": "#dac2aa",
+  "pulmonary-posterior-cusp": "#dac2aa",
+  "aortic-right-posterior-cusp": "#dac2aa",
+  "aortic-anterior-cusp": "#dac2aa",
+  "aortic-left-posterior-cusp": "#dac2aa",
+  "right-ventricle-anterior-papillary-muscle": "#974944",
+  "right-ventricle-posterior-papillary-muscle": "#974944",
+  "right-ventricle-septal-papillary-muscle": "#974944",
+  "left-ventricle-lateral-papillary-muscle": "#974944",
+  "inferior-vena-cava": "#5b758b",
+  "right-superior-pulmonary-vein": "#9b4e47",
+  "right-inferior-pulmonary-vein": "#9b4e47",
+  "left-superior-pulmonary-vein": "#9b4e47",
+  "left-inferior-pulmonary-vein": "#9b4e47",
+};
+
+type Deformer = {
+  mesh: THREE.Mesh;
+  position: THREE.BufferAttribute;
+  original: Float32Array;
+  center: THREE.Vector3;
+  kind: "ventricle" | "atrium" | "papillary";
+};
+
+function smoothPulse(phase: number, start: number, peak: number, end: number) {
+  if (phase <= start || phase >= end) return 0;
+  if (phase < peak) {
+    const t = (phase - start) / (peak - start);
+    return t * t * (3 - 2 * t);
+  }
+  const t = (phase - peak) / (end - peak);
+  return 1 - t * t * (3 - 2 * t);
 }
-function LungsModel({selected,onSelect,playing}:{selected:string;onSelect:(s:string)=>void;playing:boolean}) {
-  return <group>
-    <Part name="Trachea" position={[0,1.02,0]} scale={[0.12,0.56,0.12]} color="#e4b69b" selected={selected==="Trachea"} onSelect={onSelect} playing={playing}/>
-    <Part name="Primary bronchi" position={[0,0.35,0]} scale={[0.5,0.1,0.12]} color="#d5a28a" selected={selected==="Primary bronchi"} onSelect={onSelect} playing={playing}/>
-    <Part name="Right lung" position={[-0.65,-0.1,0]} scale={[0.55,0.95,0.42]} color="#c96f78" selected={selected==="Right lung"} onSelect={onSelect} playing={playing}/>
-    <Part name="Left lung" position={[0.65,-0.1,0]} scale={[0.52,0.9,0.4]} color="#d9868a" selected={selected==="Left lung"} onSelect={onSelect} playing={playing}/>
-    <Part name="Bronchioles" position={[-0.68,-0.05,0.38]} scale={[0.28,0.38,0.06]} color="#f2b0a6" selected={selected==="Bronchioles"} onSelect={onSelect} playing={playing}/>
-    <Part name="Alveoli" position={[0.72,-0.52,0.36]} scale={[0.28,0.25,0.1]} color="#f0b4a8" selected={selected==="Alveoli"} onSelect={onSelect} playing={playing}/>
-    <Part name="Diaphragm" position={[0,-1.08,0]} scale={[1.1,0.15,0.4]} color="#bd8c72" selected={selected==="Diaphragm"} onSelect={onSelect} playing={playing}/>
-  </group>;
+
+function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, visibleStructureIds, onPhaseChange }: Omit<Props, "organ" | "autoRotate" | "resetViewKey">) {
+  const { scene } = useGLTF("/models/heart.glb");
+  const { scene: componentScene } = useGLTF("/models/heart-components.glb");
+  const model = useMemo(() => {
+    const clone = scene.clone(true);
+    const components = componentScene.clone(true);
+    for (const root of [clone, components]) {
+      root.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        object.castShadow = true;
+        object.receiveShadow = true;
+        object.geometry = object.geometry.clone();
+        object.material = Array.isArray(object.material)
+          ? object.material.map((material) => material.clone())
+          : object.material.clone();
+      });
+    }
+    clone.add(components);
+    return clone;
+  }, [scene, componentScene]);
+
+  const bounds = useMemo(() => {
+    const box = new THREE.Box3().setFromObject(model);
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const scale = 2.65 / Math.max(size.x, size.y, size.z);
+    return { scale, position: center.multiplyScalar(-scale) };
+  }, [model]);
+
+  const deformers = useMemo(() => {
+    const found: Deformer[] = [];
+    model.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      const id = getStructureId(object);
+      const kind = id === "ventricular-wall" || id === "right-ventricle" || id === "left-ventricle" ? "ventricle"
+        : id === "right-atrium" || id === "left-atrium" ? "atrium"
+        : id.includes("papillary-muscle") ? "papillary" : null;
+      if (!kind) return;
+      const geometry = object.geometry as THREE.BufferGeometry;
+      const position = geometry.getAttribute("position") as THREE.BufferAttribute;
+      geometry.computeBoundingBox();
+      const center = geometry.boundingBox?.getCenter(new THREE.Vector3()) ?? new THREE.Vector3();
+      found.push({
+        mesh: object,
+        position,
+        original: Float32Array.from(position.array as ArrayLike<number>),
+        center,
+        kind,
+      });
+    });
+    return found;
+  }, [model]);
+
+  const phaseRef = useRef(0.12);
+  const lastUiUpdate = useRef(0);
+  const lastNormalUpdate = useRef(0);
+  const pulseGroup = useRef<THREE.Group>(null);
+  const visibleIds = useMemo(() => new Set(visibleStructureIds), [visibleStructureIds]);
+
+  useEffect(() => {
+    model.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      const id = getStructureId(object);
+      object.visible = visibleIds.has(id) && (!isolateSelected || id === selected);
+      if (!palette[id]) return;
+      const currentMaterials = Array.isArray(object.material) ? object.material : [object.material];
+      currentMaterials.forEach((current) => {
+        const material = current as THREE.MeshStandardMaterial;
+        // Keep the BodyParts3D material's anatomical base colour; do not repaint it.
+        material.roughness = 0.72;
+        material.metalness = 0;
+        material.emissive.set(id === selected ? "#ffffff" : "#000000");
+        material.emissiveIntensity = id === selected ? 0.055 : 0;
+        material.transparent = false;
+        material.opacity = 1;
+        material.depthWrite = true;
+        material.needsUpdate = true;
+      });
+    });
+  }, [model, selected, isolateSelected, visibleIds]);
+
+  useFrame((state, delta) => {
+    if (playing) phaseRef.current = (phaseRef.current + delta * heartRate / 60) % 1;
+    const phase = phaseRef.current;
+    const ventricularContraction = smoothPulse(phase, 0.015, 0.17, 0.375);
+    const atrialContraction = smoothPulse(phase, 0.86, 0.93, 0.995);
+    if (pulseGroup.current) pulseGroup.current.scale.setScalar(1 - ventricularContraction * 0.022);
+
+    for (const deformer of deformers) {
+      const amount = deformer.kind === "atrium" ? atrialContraction : ventricularContraction;
+      const radial = 1 - amount * (deformer.kind === "ventricle" ? 0.13 : deformer.kind === "papillary" ? 0.025 : 0.07);
+      const longitudinal = 1 - amount * (deformer.kind === "ventricle" ? 0.065 : 0.04);
+      const source = deformer.original;
+      const target = deformer.position.array as unknown as Float32Array;
+      for (let i = 0; i < source.length; i += 3) {
+        target[i] = deformer.center.x + (source[i] - deformer.center.x) * radial;
+        target[i + 1] = deformer.center.y + (source[i + 1] - deformer.center.y) * longitudinal;
+        target[i + 2] = deformer.center.z + (source[i + 2] - deformer.center.z) * radial;
+      }
+      deformer.position.needsUpdate = true;
+    }
+
+    if (state.clock.elapsedTime - lastNormalUpdate.current > 1 / 30) {
+      lastNormalUpdate.current = state.clock.elapsedTime;
+      for (const deformer of deformers) deformer.mesh.geometry.computeVertexNormals();
+    }
+
+    if (state.clock.elapsedTime - lastUiUpdate.current > 0.12) {
+      lastUiUpdate.current = state.clock.elapsedTime;
+      const phaseName: PhaseName = phase < 0.375 ? "Ventricular systole" : phase < 0.875 ? "Diastole" : "Atrial systole";
+      onPhaseChange(Math.round(phase * 100), phaseName);
+    }
+  });
+
+  return (
+    <group scale={bounds.scale} position={bounds.position}>
+      <group ref={pulseGroup}>
+      <primitive
+        object={model}
+        onClick={(event: ThreeEvent<MouseEvent>) => {
+          event.stopPropagation();
+          let object: THREE.Object3D | null = event.object;
+          while (object && !(object instanceof THREE.Mesh)) object = object.parent;
+          if (!object) return;
+          const id = getStructureId(object);
+          if (palette[id]) onSelect(id);
+        }}
+      />
+      </group>
+    </group>
+  );
 }
-function KidneyModel({selected,onSelect,playing}:{selected:string;onSelect:(s:string)=>void;playing:boolean}) {
-  return <group rotation={[0,0,-0.25]}>
-    <Part name="Renal cortex" position={[0,0,0]} scale={[0.86,1.12,0.45]} color="#a9474c" selected={selected==="Renal cortex"} onSelect={onSelect} playing={playing}/>
-    <Part name="Renal medulla" position={[0.02,0,0.35]} scale={[0.65,0.88,0.18]} color="#d47772" selected={selected==="Renal medulla"} onSelect={onSelect} playing={playing}/>
-    {Array.from({length:7},(_,i)=><Part key={i} name="Renal medulla" position={[-0.42+i*0.14,-0.5+(i%2)*0.12,0.52]} scale={[0.09,0.27,0.07]} color="#f0b2a0" selected={selected==="Renal medulla"} onSelect={onSelect} playing={playing}/>)}
-    <Part name="Renal pelvis" position={[0.55,-0.02,0.4]} scale={[0.25,0.3,0.12]} color="#e6c29a" selected={selected==="Renal pelvis"} onSelect={onSelect} playing={playing}/>
-    <Part name="Ureter" position={[0.62,-0.78,0.35]} scale={[0.09,0.62,0.08]} color="#e6c29a" selected={selected==="Ureter"} onSelect={onSelect} playing={playing}/>
-    <Part name="Glomerulus" position={[-0.5,0.45,0.52]} scale={[0.14,0.14,0.08]} color="#e8a8a1" selected={selected==="Glomerulus"} onSelect={onSelect} playing={playing}/>
-    <Part name="Bowman's capsule" position={[-0.5,0.45,0.56]} scale={[0.22,0.22,0.04]} color="#f4d0b5" selected={selected==="Bowman's capsule"} onSelect={onSelect} playing={playing}/>
-    <Part name="Loop of Henle" position={[-0.3,-0.3,0.5]} scale={[0.12,0.5,0.05]} color="#e7a48c" selected={selected==="Loop of Henle"} onSelect={onSelect} playing={playing}/>
-    <Part name="Collecting duct" position={[0.22,-0.3,0.54]} scale={[0.08,0.65,0.05]} color="#f2d4ae" selected={selected==="Collecting duct"} onSelect={onSelect} playing={playing}/>
-  </group>;
+
+function CameraRig({ autoRotate, resetViewKey }: { autoRotate: boolean; resetViewKey: number }) {
+  const controls = useRef<any>(null);
+  const { camera } = useThree();
+
+  useEffect(() => {
+    camera.position.set(0, 0, 5.1);
+    controls.current?.target.set(0, 0, 0);
+    controls.current?.update();
+  }, [camera, resetViewKey]);
+
+  return (
+    <OrbitControls
+      ref={controls}
+      enableDamping
+      dampingFactor={0.075}
+      enablePan={false}
+      minDistance={2.8}
+      maxDistance={9}
+      autoRotate={autoRotate}
+      autoRotateSpeed={0.8}
+      rotateSpeed={0.72}
+      zoomSpeed={0.8}
+      enableZoom
+      enableRotate
+    />
+  );
 }
-function SkinModel({selected,onSelect,playing}:{selected:string;onSelect:(s:string)=>void;playing:boolean}) {
-  return <group rotation={[0.08,0,-0.12]}>
-    <Part name="Epidermis" position={[0,0.65,0]} scale={[1.25,0.25,0.42]} color="#e9b18e" selected={selected==="Epidermis"} onSelect={onSelect} playing={playing}/>
-    <Part name="Dermis" position={[0,0,0]} scale={[1.25,0.58,0.42]} color="#d88778" selected={selected==="Dermis"} onSelect={onSelect} playing={playing}/>
-    <Part name="Hypodermis" position={[0,-0.72,0]} scale={[1.25,0.42,0.42]} color="#e7c37e" selected={selected==="Hypodermis"} onSelect={onSelect} playing={playing}/>
-    <Part name="Hair follicle" position={[-0.55,0.55,0.28]} scale={[0.09,0.85,0.08]} color="#604538" selected={selected==="Hair follicle"} onSelect={onSelect} playing={playing} rotation={[0,0,-0.18]}/>
-    <Part name="Sweat gland" position={[0.48,-0.1,0.32]} scale={[0.18,0.28,0.08]} color="#5f9fb0" selected={selected==="Sweat gland"} onSelect={onSelect} playing={playing}/>
-    <Part name="Sebaceous gland" position={[-0.42,0.25,0.34]} scale={[0.2,0.12,0.08]} color="#e6cf83" selected={selected==="Sebaceous gland"} onSelect={onSelect} playing={playing}/>
-    <Part name="Blood vessels" position={[0.1,-0.4,0.3]} scale={[0.75,0.07,0.06]} color="#a93f50" selected={selected==="Blood vessels"} onSelect={onSelect} playing={playing}/>
-    <Part name="Sensory receptors" position={[0.8,0.35,0.35]} scale={[0.12,0.12,0.08]} color="#f3d5aa" selected={selected==="Sensory receptors"} onSelect={onSelect} playing={playing}/>
-  </group>;
+
+export default function OrganViewer(props: Props) {
+  return (
+    <Canvas
+      dpr={[1, 1.5]}
+      shadows
+      gl={{ antialias: true, alpha: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}
+      camera={{ position: [0, 0, 5.1], fov: 36, near: 0.1, far: 100 }}
+    >
+      <color attach="background" args={["#0b1b20"]} />
+      <ambientLight intensity={0.32} />
+      <hemisphereLight args={["#fff0e4", "#1d3038", 1.15]} />
+      <directionalLight position={[-4, 6, 6]} intensity={2.7} color="#fff0df" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
+      <directionalLight position={[5, 1, -4]} intensity={1.65} color="#b9ddff" />
+      <spotLight position={[0, 5, 3]} angle={0.55} penumbra={0.8} intensity={1.15} color="#d5fff0" />
+      <pointLight position={[0, -2.5, 3]} intensity={0.55} color="#e89b83" />
+      <HeartMesh
+        selected={props.selected}
+        onSelect={props.onSelect}
+        playing={props.playing}
+        heartRate={props.heartRate}
+        isolateSelected={props.isolateSelected}
+        visibleStructureIds={props.visibleStructureIds}
+        onPhaseChange={props.onPhaseChange}
+      />
+      <ContactShadows position={[0, -1.42, 0]} opacity={0.34} scale={3.7} blur={2.4} far={2.5} resolution={256} />
+      <CameraRig autoRotate={props.autoRotate} resetViewKey={props.resetViewKey} />
+    </Canvas>
+  );
 }
-function Model({organ,selected,onSelect,playing}:{organ:OrganKey;selected:string;onSelect:(s:string)=>void;playing:boolean}) {
-  return <group>{organ==="heart"?<HeartModel selected={selected} onSelect={onSelect} playing={playing}/>:organ==="lungs"?<LungsModel selected={selected} onSelect={onSelect} playing={playing}/>:organ==="kidney"?<KidneyModel selected={selected} onSelect={onSelect} playing={playing}/>:<SkinModel selected={selected} onSelect={onSelect} playing={playing}/>}</group>;
-}
-export default function OrganViewer({organ,selected,onSelect,playing,showLabels=true}:Props & {showLabels?:boolean}) {
-  return <Canvas shadows dpr={[1,1.7]} gl={{antialias:true,alpha:true}} onPointerMissed={()=>{}}>
-    <PerspectiveCamera makeDefault position={[0,0,5.1]} fov={42}/>
-    <ambientLight intensity={1.3}/><directionalLight position={[3,4,5]} intensity={2.1} castShadow/><pointLight position={[-3,-2,3]} intensity={0.8} color="#70a9bf"/>
-    <LabelsContext.Provider value={showLabels}><Suspense fallback={null}><Model organ={organ} selected={selected} onSelect={onSelect} playing={playing}/><Environment preset="city"/></Suspense></LabelsContext.Provider>
-    <OrbitControls makeDefault enablePan enableZoom minDistance={2.5} maxDistance={8} autoRotate={playing} autoRotateSpeed={0.65}/>
-    <mesh position={[0,-1.65,-1]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[2.2,64]}/><meshBasicMaterial color="#142329" transparent opacity={0.25}/></mesh>
-  </Canvas>;
-}
+
+useGLTF.preload("/models/heart.glb");
+useGLTF.preload("/models/heart-components.glb");
