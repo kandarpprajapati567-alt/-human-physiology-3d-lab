@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Activity, Atom, BookOpen, ChevronRight, CircleHelp, HeartPulse, Play, RotateCcw, Search, Sparkles, Gauge, Waves, ScanEye, Rotate3D, Focus, Maximize2, Minimize2 } from "lucide-react";
 import { organs } from "@/lib/organs";
@@ -13,6 +13,7 @@ const OrganViewer = dynamic(() => import("@/components/organ-viewer"), {
 type PhaseName = "Atrial systole" | "Ventricular systole" | "Diastole";
 type StructureView = "external" | "internal" | "all";
 type StudyTab = "anatomy" | "function" | "ecg";
+type ModelTestResult = { total: number; loaded: number; meshCount: number; missing: string[] };
 
 const externalStructureIds = new Set(["right-atrium", "left-atrium", "ventricular-wall", "ascending-aorta", "aortic-arch", "pulmonary-trunk", "superior-vena-cava", "left-coronary", "right-coronary", "inferior-vena-cava", "right-superior-pulmonary-vein", "right-inferior-pulmonary-vein", "left-superior-pulmonary-vein", "left-inferior-pulmonary-vein"]);
 const internalStructureIds = new Set(["right-atrium", "left-atrium", "ventricular-wall", "right-ventricle", "left-ventricle", "tricuspid-anterior-leaflet", "tricuspid-posterior-leaflet", "tricuspid-septal-leaflet", "mitral-anterior-leaflet", "mitral-posterior-leaflet", "pulmonary-left-anterior-cusp", "pulmonary-right-anterior-cusp", "pulmonary-posterior-cusp", "aortic-right-posterior-cusp", "aortic-anterior-cusp", "aortic-left-posterior-cusp", "right-ventricle-anterior-papillary-muscle", "right-ventricle-posterior-papillary-muscle", "right-ventricle-septal-papillary-muscle", "left-ventricle-lateral-papillary-muscle"]);
@@ -31,6 +32,9 @@ export default function PhysiologyLab() {
   const [expanded, setExpanded] = useState(false);
   const [structureView, setStructureView] = useState<StructureView>("all");
   const [studyTab, setStudyTab] = useState<StudyTab>("anatomy");
+  const [modelTestKey, setModelTestKey] = useState(0);
+  const [modelTestResult, setModelTestResult] = useState<ModelTestResult | null>(null);
+  const handleModelTestResult = useCallback((result: ModelTestResult) => setModelTestResult(result), []);
   useEffect(() => {
     if (!expanded) return;
     const previousOverflow = document.body.style.overflow;
@@ -102,10 +106,11 @@ export default function PhysiologyLab() {
         <div className="panel-heading"><div><span className="eyebrow">BODY PARTS 3D • CC BY 4.0</span><h2>{organ.title}</h2></div><span className="anatomy-tag"><span className="live-dot"/> REAL ANATOMICAL MESH</span></div>
         <div className={expanded ? "viewer-frame expanded" : "viewer-frame"}>
           <div className="viewer-topline"><span>FIG. 01 / HEART</span><span>DRAG TO ROTATE · PINCH TO ZOOM</span><button className="fullscreen-toggle" onClick={() => setExpanded(v => !v)} aria-label={expanded ? "Exit full screen viewer" : "Open full screen viewer"} title={expanded ? "Exit full screen" : "Full screen"}>{expanded ? <><Minimize2 size={16}/><span>Exit</span></> : <><Maximize2 size={16}/><span>Full screen</span></>}</button></div>
-          <OrganViewer organ="heart" selected={selected} onSelect={setSelected} playing={playing} heartRate={heartRate} autoRotate={autoRotate} isolateSelected={isolateSelected} visibleStructureIds={visibleIds} resetViewKey={resetViewKey} onPhaseChange={(progress, name) => { setPhaseProgress(progress); setPhase(name); }}/>
+          <OrganViewer organ="heart" selected={selected} onSelect={setSelected} playing={playing} heartRate={heartRate} autoRotate={autoRotate} isolateSelected={isolateSelected} visibleStructureIds={visibleIds} resetViewKey={resetViewKey} onPhaseChange={(progress, name) => { setPhaseProgress(progress); setPhase(name); }} modelTestKey={modelTestKey} onModelTestResult={handleModelTestResult}/>
           <div className="viewer-tools" aria-label="3D viewer tools">
             <button className={autoRotate ? "viewer-tool active" : "viewer-tool"} onClick={() => setAutoRotate(v => !v)} aria-pressed={autoRotate} title="Toggle automatic rotation"><Rotate3D size={15}/><span>Auto rotate</span></button>
             <button className={isolateSelected ? "viewer-tool active" : "viewer-tool"} onClick={() => setIsolateSelected(v => !v)} aria-pressed={isolateSelected} title="Show only the selected anatomical structure"><ScanEye size={15}/><span>{isolateSelected ? "Show all" : "Isolate part"}</span></button>
+            <button className="viewer-tool" onClick={() => { setModelTestResult(null); setModelTestKey(v => v + 1); }} title="Check all 31 anatomical mesh groups"><Activity size={15}/><span>Test model</span></button>
             <button className="viewer-tool" onClick={() => { setResetViewKey(v => v + 1); setAutoRotate(false); }} title="Reset camera position"><RotateCcw size={15}/><span>Reset view</span></button>
           </div>
           <div className="viewer-controls">
@@ -113,7 +118,7 @@ export default function PhysiologyLab() {
             <button onClick={() => { setSelected("left-ventricle"); setIsolateSelected(false); }}><Focus size={15}/>Reset selection</button>
           </div>
         </div>
-        <div className="viewer-caption"><span><i className="legend-dot"/> Selected anatomical structure</span><span>BodyParts3D · 31 selectable mesh groups</span></div>
+        <div className="viewer-caption"><span><i className="legend-dot"/> Selected anatomical structure</span><span>BodyParts3D · 31 selectable mesh groups</span>{modelTestResult && <span className={modelTestResult.missing.length === 0 ? "model-test-status pass" : "model-test-status fail"}>{modelTestResult.missing.length === 0 ? `MODEL TEST PASS · ${modelTestResult.loaded}/${modelTestResult.total} GROUPS · ${modelTestResult.meshCount} MESHES` : `MODEL TEST REVIEW · ${modelTestResult.loaded}/${modelTestResult.total} · MISSING ${modelTestResult.missing.join(", ")}`}</span>}</div>
       </div>
 
       <aside className="info-column">
