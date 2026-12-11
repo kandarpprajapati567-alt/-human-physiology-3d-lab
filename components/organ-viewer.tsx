@@ -122,7 +122,7 @@ function HeartMesh({ selected, onSelect, playing, heartRate, isolateSelected, on
   useEffect(() => {
     model.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
-      const id = object.userData.structureId || object.name;
+      const id = getStructureId(object);
       const baseColor = palette[id];
       object.visible = !isolateSelected || id === selected;
       if (!baseColor) return;
