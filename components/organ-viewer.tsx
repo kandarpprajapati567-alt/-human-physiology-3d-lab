@@ -2,14 +2,14 @@
 
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Html, OrbitControls, PerspectiveCamera } from "@react-three/drei";
-import { Suspense, useMemo, useRef } from "react";
+import { createContext, Suspense, useContext, useRef } from "react";
 import * as THREE from "three";
 import type { OrganKey } from "@/lib/organs";
 
 type Props = { organ: OrganKey; selected: string; onSelect: (name: string) => void; playing: boolean };
-const mat = (color:string, roughness=0.55) => new THREE.MeshStandardMaterial({color, roughness, metalness:0.02});
+const LabelsContext = createContext(true);
 function Part({name,position,scale,color,selected,onSelect,playing,shape="sphere",rotation=[0,0,0]}:{name:string;position:[number,number,number];scale:[number,number,number];color:string;selected:boolean;onSelect:(s:string)=>void;playing:boolean;shape?:"sphere"|"cylinder"|"capsule";rotation?:[number,number,number]}) {
-  const ref=useRef<THREE.Mesh>(null);
+  const ref=useRef<THREE.Mesh>(null);\n  const showLabels=useContext(LabelsContext);
   useFrame(({clock})=>{if(ref.current){const pulse=playing?1+Math.sin(clock.elapsedTime*2.8)*0.025:1;ref.current.scale.set(scale[0]*pulse,scale[1]*pulse,scale[2]*pulse);}});
   return <mesh ref={ref} position={position} rotation={rotation} onClick={e=>{e.stopPropagation();onSelect(name);}} castShadow receiveShadow>
     {shape==="cylinder"?<cylinderGeometry args={[scale[0],scale[0],scale[1]*2,24]}/>:<sphereGeometry args={[1,32,24]}/>}
@@ -69,11 +69,11 @@ function SkinModel({selected,onSelect,playing}:{selected:string;onSelect:(s:stri
 function Model({organ,selected,onSelect,playing}:{organ:OrganKey;selected:string;onSelect:(s:string)=>void;playing:boolean}) {
   return <group>{organ==="heart"?<HeartModel selected={selected} onSelect={onSelect} playing={playing}/>:organ==="lungs"?<LungsModel selected={selected} onSelect={onSelect} playing={playing}/>:organ==="kidney"?<KidneyModel selected={selected} onSelect={onSelect} playing={playing}/>:<SkinModel selected={selected} onSelect={onSelect} playing={playing}/>}</group>;
 }
-export default function OrganViewer({organ,selected,onSelect,playing}:Props) {
+export default function OrganViewer({organ,selected,onSelect,playing,showLabels=true}:Props & {showLabels?:boolean}) {
   return <Canvas shadows dpr={[1,1.7]} gl={{antialias:true,alpha:true}} onPointerMissed={()=>{}}>
     <PerspectiveCamera makeDefault position={[0,0,5.1]} fov={42}/>
     <ambientLight intensity={1.3}/><directionalLight position={[3,4,5]} intensity={2.1} castShadow/><pointLight position={[-3,-2,3]} intensity={0.8} color="#70a9bf"/>
-    <Suspense fallback={null}><Model organ={organ} selected={selected} onSelect={onSelect} playing={playing}/><Environment preset="city"/></Suspense>
+    <LabelsContext.Provider value={showLabels}><Suspense fallback={null}><Model organ={organ} selected={selected} onSelect={onSelect} playing={playing}/><Environment preset="city"/></Suspense></LabelsContext.Provider>
     <OrbitControls makeDefault enablePan enableZoom minDistance={2.5} maxDistance={8} autoRotate={playing} autoRotateSpeed={0.65}/>
     <mesh position={[0,-1.65,-1]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[2.2,64]}/><meshBasicMaterial color="#142329" transparent opacity={0.25}/></mesh>
   </Canvas>;
