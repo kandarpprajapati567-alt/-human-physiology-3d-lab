@@ -53,7 +53,11 @@ export default function PhysiologyLab() {
     [organ.structures, query, visibleIds]
   );
   const detail = organ.structures.find(s => s.id === selected) ?? organ.structures[0];
-  const cardiacOutput = (heartRate * strokeVolume / 1000).toFixed(2);\n  const isVentricularSystole = phase === "Ventricular systole";\n  const valveStatus = isVentricularSystole\n    ? { av: "Closed", semilunar: "Open", flow: "Ventricular ejection" }\n    : { av: "Open", semilunar: "Closed", flow: "Ventricular filling" };
+  const cardiacOutput = (heartRate * strokeVolume / 1000).toFixed(2);
+  const isVentricularSystole = phase === "Ventricular systole";
+  const valveStatus = isVentricularSystole
+    ? { av: "Closed", semilunar: "Open", flow: "Ventricular ejection" }
+    : { av: "Open", semilunar: "Closed", flow: "Ventricular filling" };
   const ecgPath = useMemo(() => {
     const gaussian = (x: number, mean: number, width: number) => Math.exp(-Math.pow((x - mean) / width, 2) / 2);
     return Array.from({ length: 481 }, (_, i) => {
@@ -128,13 +132,16 @@ export default function PhysiologyLab() {
         <div className="output-card"><span className="card-kicker"><Gauge size={13}/> CARDIAC OUTPUT</span><strong>{cardiacOutput}<small> L/min</small></strong><span className="output-formula">HR × SV ÷ 1000</span></div>
       </div>
       <div className="phase-row"><div><span className="detail-label">CURRENT PHASE</span><b>{playing ? phase : "Paused"}</b></div><div className="phase-track"><span style={{width: phaseProgress + "%"}}/></div><span className="phase-percent">{phaseProgress}%</span></div>
-      <div className="flow-sequence"><span className="detail-label">BLOOD FLOW · {valveStatus.flow.toUpperCase()}</span><p>Body → Right atrium → Right ventricle → Lungs → Left atrium → Left ventricle → Body</p></div>\n      <div className="valve-grid"><div><span className="detail-label">TRICUSPID + MITRAL (AV)</span><b>{valveStatus.av}</b></div><div><span className="detail-label">PULMONARY + AORTIC</span><b>{valveStatus.semilunar}</b></div></div>\n      <p className="simulation-disclaimer">Valve states are a phase-based teaching explanation; individual valve leaflets are not present or animated in the 3D asset.</p>
+      <div className="flow-sequence"><span className="detail-label">BLOOD FLOW · {valveStatus.flow.toUpperCase()}</span><p>Body → Right atrium → Right ventricle → Lungs → Left atrium → Left ventricle → Body</p></div>
+      <div className="valve-grid"><div><span className="detail-label">TRICUSPID + MITRAL (AV)</span><b>{valveStatus.av}</b></div><div><span className="detail-label">PULMONARY + AORTIC</span><b>{valveStatus.semilunar}</b></div></div>
+      <p className="simulation-disclaimer">Valve states are a phase-based teaching explanation; individual valve leaflets are not present or animated in the 3D asset.</p>
       <p className="simulation-disclaimer">Simplified educational model. Cardiac output is calculated from selected inputs; it is not measured. Valve movement and blood-fluid dynamics are not simulated.</p>
     </section>}
     {studyTab === "ecg" && <section className="ecg-panel">
       <div className="ecg-heading"><div><span className="eyebrow"><Activity size={13}/> ELECTRICAL ACTIVITY</span><h3>ECG · P–QRS–T</h3><p>Illustrative waveform paced by the selected heart rate. Not a patient ECG or diagnostic tracing.</p></div><div className="ecg-rate"><strong>{heartRate}</strong><span>BPM</span></div></div>
       <div className="ecg-chart" role="img" aria-label="Illustrative ECG waveform showing P wave, QRS complex and T wave"><div className="ecg-grid"/><svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><path className="ecg-trace" d={ecgPath}/><path className="ecg-trace-active" d={ecgPath} pathLength="1000" strokeDasharray={phaseProgress * 10 + " 1000"}/><line className="ecg-cursor" x1={phaseProgress * 6} x2={phaseProgress * 6} y1="8" y2="108"/></svg><div className="ecg-labels"><span style={{left:"29%"}}>P</span><span style={{left:"40.5%"}}>QRS</span><span style={{left:"63%"}}>T</span></div></div>
-      <div className="ecg-legend"><span><i className="ecg-dot"/> P · Atrial depolarisation</span><span>QRS · Ventricular depolarisation</span><span>T · Ventricular repolarisation</span></div>\n      <div className="conduction-strip"><span className="detail-label">CARDIAC CONDUCTION PATHWAY</span><p><b>SA node</b><i>→</i><b>AV node</b><i>→</i><b>Bundle of His</b><i>→</i><b>Right + left bundle branches</b><i>→</i><b>Purkinje fibres</b></p><small>Electrical pathway is an educational sequence; these structures are not currently modelled as 3D anatomy.</small></div>
+      <div className="ecg-legend"><span><i className="ecg-dot"/> P · Atrial depolarisation</span><span>QRS · Ventricular depolarisation</span><span>T · Ventricular repolarisation</span></div>
+      <div className="conduction-strip"><span className="detail-label">CARDIAC CONDUCTION PATHWAY</span><p><b>SA node</b><i>→</i><b>AV node</b><i>→</i><b>Bundle of His</b><i>→</i><b>Right + left bundle branches</b><i>→</i><b>Purkinje fibres</b></p><small>Electrical pathway is an educational sequence; these structures are not currently modelled as 3D anatomy.</small></div>
       <p className="simulation-disclaimer">Educational waveform only. Do not use for diagnosis.</p>
     </section>}
     <footer><span>ANATOMICA <b>•</b> LEARN THE BODY BY EXPLORING IT</span><span>BodyParts3D attribution in model credits · Educational use only</span></footer>
