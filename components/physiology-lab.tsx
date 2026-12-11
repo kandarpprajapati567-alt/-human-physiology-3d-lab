@@ -113,7 +113,7 @@ export default function PhysiologyLab() {
             <button onClick={() => { setSelected("left-ventricle"); setIsolateSelected(false); }}><Focus size={15}/>Reset selection</button>
           </div>
         </div>
-        <div className="viewer-caption"><span><i className="legend-dot"/> Selected anatomical structure</span><span>BodyParts3D · 31 selectable mesh groups</span></div>
+        <div className="viewer-caption"><span><i className="legend-dot"/> Selected anatomy</span><span className="blood-key"><i className="blood-key-blue"/> Deoxygenated · <i className="blood-key-red"/> Oxygenated</span><span>31 anatomical mesh groups</span></div>
       </div>
 
       <aside className="info-column">
@@ -149,8 +149,8 @@ export default function PhysiologyLab() {
     </div>
       <div className="valve-grid"><div><span className="detail-label">TRICUSPID + MITRAL (AV)</span><b>{valveStatus.av}</b></div><div><span className="detail-label">PULMONARY + AORTIC</span><b>{valveStatus.semilunar}</b></div></div>
       <p className="simulation-disclaimer">Teaching cycle timing is simplified: ventricular systole ≈37.5%, diastole ≈50% and atrial systole ≈12.5% of one cycle. Actual phase durations vary with heart rate and physiology.</p>
-      <p className="simulation-disclaimer">Valve states are phase-based teaching explanations; individual valve leaflets and cusps are included as static 3D anatomy but are not mechanically animated.</p>
-      <p className="simulation-disclaimer">Simplified educational model. Cardiac output is calculated from selected inputs; it is not measured. The animated blood-flow graphic is a schematic teaching aid, not fluid moving inside the 3D heart mesh.</p>
+      <p className="simulation-disclaimer">Valve leaflets and semilunar cusps receive subtle phase-linked flex to illustrate opening and closure; this is not a hinge, pressure or chordae-tension simulation.</p>
+      <p className="simulation-disclaimer">3D blood pools fill and empty with the cycle, while coloured particles travel through the chamber-to-vessel routes. This is an illustrative overlay driven by anatomical mesh bounds, not computational fluid dynamics or measured intracardiac pressure/volume. Original BodyParts3D tissue colours are preserved.</p>
     </section>}
     {studyTab === "ecg" && <section className="ecg-panel">
       <div className="ecg-heading"><div><span className="eyebrow"><Activity size={13}/> ELECTRICAL ACTIVITY</span><h3>ECG · P–QRS–T</h3><p>Illustrative waveform paced by the selected heart rate. Not a patient ECG or diagnostic tracing.</p></div><div className="ecg-rate"><strong>{heartRate}</strong><span>BPM</span></div></div>
